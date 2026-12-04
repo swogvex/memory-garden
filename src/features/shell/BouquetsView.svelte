@@ -910,13 +910,12 @@
       transform: none;
     }
   }
+  /* Solo movimiento: con opacidad, axe mediría el texto a medio aparecer (contraste falso). */
   @keyframes rise {
     from {
-      opacity: 0;
       transform: translateY(10px);
     }
     to {
-      opacity: 1;
       transform: none;
     }
   }

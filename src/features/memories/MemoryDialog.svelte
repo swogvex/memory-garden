@@ -701,13 +701,12 @@
   .dlg[open] {
     animation: dlg-in var(--motion-base) var(--motion-ease);
   }
+  /* Solo movimiento: con opacidad, axe mediría el texto a medio aparecer (contraste falso). */
   @keyframes dlg-in {
     from {
-      opacity: 0;
       transform: translateY(12px) scale(0.98);
     }
     to {
-      opacity: 1;
       transform: none;
     }
   }
