@@ -18,6 +18,19 @@ const ROUTES = [
 
 const nav = (page: Page) => page.getByRole('navigation', { name: es['nav.label'] });
 const navLink = (page: Page, name: string) => nav(page).getByRole('link', { name, exact: true });
+/**
+ * Centro horizontal de la zona donde se colocan los elementos fijos. No vale `clientWidth`: en Chromium
+ * sin interfaz las barras están ocultas, pero `scrollbar-gutter: stable` sigue reservando su hueco.
+ */
+const fixedCenter = (page: Page) =>
+  page.evaluate(() => {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;left:0;right:0;height:0';
+    document.body.appendChild(probe);
+    const { x, width } = probe.getBoundingClientRect();
+    probe.remove();
+    return x + width / 2;
+  });
 const spaFlag = (page: Page) =>
   page.evaluate(() => (window as unknown as Record<string, unknown>).__mgSpa);
 
@@ -83,7 +96,7 @@ test('el avatar abre Configuración', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: es['nav.settings'] })).toBeFocused();
 });
 
-test('móvil: barra inferior, objetivos de 44 px, etiquetas completas y sin desbordamiento desde 320 px', async ({
+test('móvil: dock flotante, objetivos de 44 px, etiquetas completas y sin desbordamiento desde 320 px', async ({
   page,
 }) => {
   for (const width of [320, 360, 390]) {
@@ -96,8 +109,16 @@ test('móvil: barra inferior, objetivos de 44 px, etiquetas completas y sin desb
     );
     expect(overflow, `desbordamiento a ${width}px`).toBeLessThanOrEqual(0);
 
-    const bar = await nav(page).boundingBox();
-    expect(bar!.y + bar!.height, `barra pegada abajo a ${width}px`).toBeGreaterThanOrEqual(699);
+    // Dock flotante: dentro de la pantalla, cerca del borde inferior y centrado.
+    const bar = (await nav(page).boundingBox())!;
+    const bottom = bar.y + bar.height;
+    expect(bottom, `dock dentro de la pantalla a ${width}px`).toBeLessThanOrEqual(700);
+    expect(bottom, `dock cerca del borde inferior a ${width}px`).toBeGreaterThanOrEqual(670);
+    const center = await fixedCenter(page);
+    expect(
+      Math.abs(bar.x + bar.width / 2 - center),
+      `dock centrado a ${width}px`,
+    ).toBeLessThanOrEqual(1);
     await expect(nav(page).getByRole('link', { name: 'Memory Garden' })).toHaveCount(0);
 
     for (const { label } of ROUTES) {
@@ -113,12 +134,13 @@ test('móvil: barra inferior, objetivos de 44 px, etiquetas completas y sin desb
   }
 });
 
-test('escritorio: menú lateral con la marca visible', async ({ page }) => {
+test('escritorio: dock flotante centrado abajo con la marca visible', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/jardin');
-  const box = await nav(page).boundingBox();
-  expect(box!.x).toBe(0);
-  expect(box!.width).toBeGreaterThan(200);
+  const box = (await nav(page).boundingBox())!;
+  expect(Math.abs(box.x + box.width / 2 - (await fixedCenter(page)))).toBeLessThanOrEqual(1);
+  expect(box.y + box.height).toBeLessThanOrEqual(800);
+  expect(box.y + box.height).toBeGreaterThanOrEqual(760);
   await expect(nav(page).getByRole('link', { name: 'Memory Garden' })).toBeVisible();
   await expectNoA11yViolations(page);
 });

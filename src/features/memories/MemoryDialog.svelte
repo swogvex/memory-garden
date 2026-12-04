@@ -690,14 +690,30 @@
     padding: 0;
     overflow: hidden;
     border: 0;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xl);
     background: var(--color-card);
     color: var(--color-text);
-    box-shadow: var(--shadow-lg);
+    box-shadow:
+      0 30px 80px -20px rgb(55 33 99 / 45%),
+      0 0 0 1px rgb(255 255 255 / 60%);
     touch-action: pan-y;
   }
+  .dlg[open] {
+    animation: dlg-in var(--motion-base) var(--motion-ease);
+  }
+  @keyframes dlg-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
   .dlg::backdrop {
-    background: rgb(55 49 63 / 45%);
+    background: rgb(55 49 63 / 40%);
+    backdrop-filter: blur(3px);
   }
   .form {
     display: flex;
@@ -710,8 +726,9 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    padding: var(--space-4) var(--space-5);
+    padding: var(--space-5) var(--space-5) var(--space-4) var(--space-6);
     border-bottom: 1px solid var(--color-border-decor);
+    background: var(--grad-bloom);
   }
   h2 {
     margin: 0;
@@ -728,9 +745,19 @@
     height: var(--tap-min);
     border: 1px solid var(--color-border-control);
     border-radius: var(--radius-control);
-    background: var(--color-card);
+    background: #fff;
     color: var(--color-primary);
     cursor: pointer;
+    transition:
+      background var(--motion-fast),
+      color var(--motion-fast),
+      transform var(--motion-fast);
+  }
+  .x:hover {
+    background: var(--color-primary);
+    border-color: transparent;
+    color: var(--color-on-primary);
+    transform: none;
   }
   .body {
     flex: 1 1 auto;
@@ -738,8 +765,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
-    gap: var(--space-4);
-    padding: var(--space-4) var(--space-5);
+    gap: var(--space-5);
+    padding: var(--space-5) var(--space-6);
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -755,8 +782,9 @@
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    padding: var(--space-3) var(--space-5) calc(var(--space-3) + env(safe-area-inset-bottom));
+    padding: var(--space-4) var(--space-6) calc(var(--space-4) + env(safe-area-inset-bottom));
     border-top: 1px solid var(--color-border-decor);
+    background: rgb(250 246 252 / 85%);
     background: var(--color-card);
   }
   /* Flores en la esquina inferior izquierda de la barra de botones (los botones van a la derecha).
@@ -767,7 +795,7 @@
     z-index: -1;
     left: 0;
     bottom: 0;
-    height: calc(var(--tap-min) + 2 * var(--space-3));
+    height: calc(var(--tap-min) + 2 * var(--space-4));
     aspect-ratio: 1;
     background: url('/decor/k1.svg') no-repeat left bottom / contain;
     transform-origin: 0 100%;
@@ -802,13 +830,25 @@
   select,
   textarea {
     width: 100%;
-    min-height: var(--tap-min);
-    padding: var(--space-2) var(--space-3);
+    min-height: 3rem;
+    padding: var(--space-2) var(--space-4);
     border: 1px solid var(--color-border-control);
     border-radius: var(--radius-md);
     background: #fff;
     color: inherit;
     font: inherit;
+    box-shadow: inset 0 1px 2px rgb(55 49 63 / 5%);
+  }
+  input[type='text']:focus-visible,
+  input[type='url']:focus-visible,
+  input[type='date']:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow:
+      0 0 0 3px #fff,
+      0 0 0 5px var(--color-focus);
   }
   textarea {
     resize: vertical;
@@ -871,7 +911,7 @@
     min-width: 0;
     padding: var(--space-3);
     border: 1px solid var(--color-border-decor);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
     background: #fff;
   }
   .frame {
@@ -936,20 +976,43 @@
     margin-top: var(--space-2);
   }
   .flower {
+    position: relative;
     display: grid;
     justify-items: center;
-    gap: 2px;
-    padding: var(--space-2);
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-2) var(--space-2);
     border: 1px solid var(--color-border-control);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
     background: #fff;
     font-weight: 400;
     cursor: pointer;
+    transition:
+      transform var(--motion-fast),
+      box-shadow var(--motion-fast),
+      background var(--motion-fast);
+  }
+  .flower:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card);
   }
   .flower:has(input:checked) {
     border: 2px solid var(--color-primary);
-    background: var(--color-surface-soft);
+    background: var(--grad-bloom);
+    box-shadow: 0 8px 20px -10px rgb(91 63 143 / 55%);
     font-weight: 600;
+  }
+  /* Marca de elegida (además del borde y la negrita): una «✓» dibujada con bordes, sin texto, para no
+     sumarse al nombre accesible de la opción. */
+  .flower:has(input:checked)::after {
+    content: '';
+    position: absolute;
+    top: 7px;
+    right: 9px;
+    width: 0.35rem;
+    height: 0.65rem;
+    border: solid var(--color-primary);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
   }
   .flower:has(input:focus-visible) {
     outline: 3px solid var(--color-focus);
@@ -957,8 +1020,13 @@
   }
   .mark {
     display: block;
-    width: 2rem;
-    height: 2rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    transition: transform var(--motion-base) var(--motion-ease);
+  }
+  .flower:hover .mark,
+  .flower:has(input:checked) .mark {
+    transform: scale(1.08) rotate(-6deg);
   }
   .flower-name {
     font-size: var(--text-sm);
@@ -972,11 +1040,19 @@
     font: inherit;
     font-weight: 600;
     cursor: pointer;
+    transition:
+      background var(--motion-fast),
+      box-shadow var(--motion-fast),
+      transform var(--motion-fast);
+  }
+  .secondary:hover {
+    background: var(--color-surface-soft);
   }
   .primary {
     border: 0;
     background: var(--color-primary);
     color: var(--color-on-primary);
+    box-shadow: var(--shadow-primary);
   }
   .primary:hover {
     background: var(--color-primary-hover);

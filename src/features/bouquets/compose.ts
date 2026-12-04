@@ -52,7 +52,7 @@ interface Dome {
  */
 export function composeBouquet(input: BouquetInput): BouquetLayout {
   if (!MONTH.test(input.month)) throw new RangeError('bouquet:invalid-month');
-  const sorted = [...input.memories].sort((a, b) => cmp(a.date, b.date) || cmp(a.id, b.id));
+  const sorted = input.memories.toSorted((a, b) => cmp(a.date, b.date) || cmp(a.id, b.id));
   for (let i = 1; i < sorted.length; i++) {
     if ((sorted[i] as BouquetMemory).id === (sorted[i - 1] as BouquetMemory).id) {
       throw new Error('bouquet:duplicate-id');
@@ -194,8 +194,8 @@ function placeFlowers(
   const byDepth = slots.map((s, i) => ({ s, i })).sort((a, b) => a.s.d - b.s.d || a.i - b.i);
   const outer = byDepth.slice(Math.floor(m / 2));
   const reserved = new Set(
-    [...outer]
-      .sort((a, b) => a.s.y - b.s.y || a.i - b.i)
+    outer
+      .toSorted((a, b) => a.s.y - b.s.y || a.i - b.i)
       .slice(0, spikes)
       .map((e) => e.i),
   );

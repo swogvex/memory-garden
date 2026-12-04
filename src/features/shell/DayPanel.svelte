@@ -45,7 +45,7 @@
 {/if}
 
 <button type="button" class="add" onclick={(event) => onAdd(iso, event.currentTarget)}>
-  {t(locale, 'garden.add')}
+  <span class="plus" aria-hidden="true">+</span>{t(locale, 'garden.add')}
 </button>
 
 <style>
@@ -81,8 +81,11 @@
   }
   .fm {
     flex: none;
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 3px;
+    border-radius: 50%;
+    background: var(--grad-bloom);
   }
   .text {
     display: flex;
@@ -97,15 +100,24 @@
     font-size: var(--text-sm);
   }
   .add {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
     min-height: var(--tap-min);
     padding: 0 var(--space-5);
     border: 0;
     border-radius: var(--radius-control);
-    font-weight: 600;
     background: var(--color-primary);
     color: var(--color-on-primary);
+    box-shadow: var(--shadow-primary);
     font: inherit;
+    font-weight: 600;
     cursor: pointer;
+  }
+  .plus {
+    font-size: 1.25rem;
+    font-weight: 400;
+    line-height: 1;
   }
   .add:hover {
     background: var(--color-primary-hover);

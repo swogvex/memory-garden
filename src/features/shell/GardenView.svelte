@@ -55,7 +55,6 @@
   let wrapEl = $state<HTMLDivElement>();
   let gridEl = $state<HTMLTableElement>();
   let sheetEl = $state<HTMLDialogElement>();
-  let chipsEl = $state<HTMLDivElement>();
   let source: GardenSource | null = null;
   // D-262: «Abriendo tu jardín…» solo si la carga tarda; con recuerdos en memoria no llega a salir.
   let slowLoad = $state(false);
@@ -340,14 +339,6 @@
     };
   });
 
-  // Mantiene visible el chip del mes actual.
-  $effect(() => {
-    void monthKey;
-    chipsEl
-      ?.querySelector('[aria-current="true"]')
-      ?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  });
-
   // Portadas reales: miniatura descifrada de la primera foto, una a una (D-142).
   $effect(() => {
     if (load.status !== 'ready') return;
@@ -453,7 +444,6 @@
           class="chips"
           role="group"
           aria-label={t(locale, 'garden.months.label', { year: viewState.month.year })}
-          bind:this={chipsEl}
         >
           {#each monthLabels as label, i (i)}
             {@const m = i + 1}
@@ -514,6 +504,7 @@
                             class="day"
                             class:selected={selectedIso === cell.iso}
                             class:today={cell.iso === todayIso}
+                            class:has={list.length > 0}
                             data-iso={cell.iso}
                             tabindex={cell.iso === tabIso ? 0 : -1}
                             aria-pressed={selectedIso === cell.iso}
@@ -645,6 +636,7 @@
     border-radius: var(--radius-control);
     background: var(--color-primary);
     color: var(--color-on-primary);
+    box-shadow: var(--shadow-primary);
     font: inherit;
     font-weight: 600;
     cursor: pointer;
@@ -652,6 +644,15 @@
   .retry:hover,
   .close:hover {
     background: var(--color-primary-hover);
+  }
+  .close {
+    border: 1px solid var(--color-border-control);
+    background: #fff;
+    color: var(--color-primary);
+    box-shadow: none;
+  }
+  .close:hover {
+    background: var(--color-surface-soft);
   }
   .layout {
     position: relative;
@@ -668,6 +669,8 @@
     top: -4.9rem;
     right: 3.6rem;
     width: 7.5rem;
+    /* Móvil: el subtítulo ocupa todo el ancho y el ramillete se le montaba encima. */
+    display: none;
     aspect-ratio: 220 / 200;
     background: url('/decor/tuck.svg') no-repeat center bottom / contain;
     transform-origin: 50% 100%;
@@ -675,6 +678,7 @@
   }
   @media (min-width: 40rem) {
     .layout::before {
+      display: block;
       top: -6.6rem;
       right: 0.5rem;
       width: 10.5rem;
@@ -686,15 +690,16 @@
     }
   }
   .cal {
-    padding: var(--space-4);
+    padding: var(--space-5);
     border: 1px solid var(--color-border-decor);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xl);
     background: var(--color-card);
     box-shadow: var(--shadow-card);
   }
   @media (max-width: 40rem) {
     .cal {
-      padding: var(--space-3) var(--space-2);
+      padding: var(--space-4) var(--space-2) var(--space-3);
+      border-radius: var(--radius-lg);
     }
   }
   .main-col {
@@ -707,7 +712,7 @@
     min-width: 0;
   }
   .card {
-    padding: var(--space-4);
+    padding: var(--space-5);
     border: 1px solid var(--color-border-decor);
     border-radius: var(--radius-lg);
     background: var(--color-card);
@@ -715,12 +720,12 @@
   }
   @media (min-width: 64rem) {
     .layout {
-      grid-template-columns: minmax(0, 1fr) 20rem;
+      grid-template-columns: minmax(0, 1fr) 22rem;
       gap: var(--space-6);
       align-items: start;
     }
     .layout::before {
-      right: calc(20rem + var(--space-6) + 0.5rem);
+      right: calc(22rem + var(--space-6) + 0.5rem);
     }
   }
 
@@ -733,6 +738,11 @@
   }
   .count {
     margin: 0;
+    padding: var(--space-1) var(--space-4);
+    border-radius: var(--radius-control);
+    background: var(--color-surface-soft);
+    color: var(--color-primary);
+    font-size: var(--text-sm);
     font-weight: 600;
     text-align: center;
   }
@@ -744,67 +754,85 @@
     height: var(--tap-min);
     border: 1px solid var(--color-border-control);
     border-radius: var(--radius-control);
-    background: var(--color-card);
+    background: #fff;
     color: var(--color-primary);
+    box-shadow: var(--shadow-sm);
     cursor: pointer;
+    transition:
+      background var(--motion-fast),
+      color var(--motion-fast),
+      transform var(--motion-fast);
   }
   .step:hover {
-    background: var(--color-surface);
+    background: var(--color-primary);
+    border-color: transparent;
+    color: var(--color-on-primary);
+  }
+  .step:active {
+    transform: scale(0.95);
   }
 
+  /* Meses: una pista lavanda con cápsulas; el mes actual, en ciruela. */
+  /* Estrecho: 6 × 2, todos los meses a la vista (sin desplazamiento que corte los extremos). */
   .chips {
-    display: flex;
-    gap: var(--space-2);
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2px;
     margin-bottom: var(--space-4);
-    padding-bottom: var(--space-1);
-    overflow-x: auto;
+    padding: 4px;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-soft);
+    box-shadow: inset 0 1px 2px rgb(91 63 143 / 8%);
   }
   .chip {
     position: relative;
     flex: none;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    justify-content: center;
     min-height: var(--tap-min);
     padding: 0 var(--space-4);
-    border: 1px solid var(--color-border-control);
+    border: 0;
     border-radius: var(--radius-control);
-    background: var(--color-card);
+    background: transparent;
     color: var(--color-text);
     font: inherit;
+    font-size: var(--text-sm);
     cursor: pointer;
+    transition:
+      background var(--motion-fast),
+      color var(--motion-fast);
+  }
+  .chip:hover {
+    background: rgb(255 255 255 / 80%);
   }
   .chip.current {
-    border-color: var(--color-primary);
     background: var(--color-primary);
     color: var(--color-on-primary);
+    box-shadow: var(--shadow-primary);
     font-weight: 600;
   }
+  /* Punto bajo el nombre: ese mes tiene recuerdos. */
   .dot {
-    width: 6px;
-    height: 6px;
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
     border-radius: 50%;
-    background: var(--color-primary);
+    background: #c46b8a;
   }
   .chip.current .dot {
     background: var(--color-on-primary);
   }
-  @media (min-width: 48rem) {
-    .chips {
-      flex-wrap: wrap;
-      overflow: visible;
-    }
+  .chip {
+    padding: 0 var(--space-1);
   }
   @container (min-width: 44rem) {
     .chips {
-      display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: var(--space-1);
-      overflow: visible;
-    }
-    .chip {
-      justify-content: center;
-      padding: 0 var(--space-1);
+      border-radius: var(--radius-control);
     }
   }
 
@@ -816,14 +844,21 @@
     width: 100%;
     table-layout: fixed;
     border-collapse: separate;
-    border-spacing: 2px;
+    border-spacing: 3px;
   }
   .grid th {
-    padding: var(--space-1) 0;
+    padding: var(--space-1) 0 var(--space-2);
     color: var(--color-text-muted);
-    font-size: var(--text-sm);
+    font-size: 0.75rem;
     font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     text-align: center;
+  }
+  @container (min-width: 36rem) {
+    .grid {
+      border-spacing: 6px;
+    }
   }
   .grid td {
     min-width: 0;
@@ -839,51 +874,72 @@
     gap: 2px;
     width: 100%;
     min-height: 4rem;
-    padding: 4px 0 2px;
-    border: 1px solid var(--color-border-decor);
-    border-radius: var(--radius-sm);
-    background: var(--color-card);
+    padding: 4px 0 4px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: #faf7fc;
     color: var(--color-text);
     font: inherit;
     cursor: pointer;
+    transition:
+      background var(--motion-fast),
+      box-shadow var(--motion-fast),
+      transform var(--motion-fast);
   }
   .day:hover {
-    background: var(--color-surface);
+    background: #fff;
+    box-shadow:
+      0 0 0 1px var(--color-border-decor),
+      var(--shadow-card);
+    transform: translateY(-1px);
   }
   .day:focus-visible {
     z-index: 1;
   }
+  /* Día con recuerdo: papel rosado que florece desde arriba. */
+  .day.has {
+    background: var(--grad-bloom);
+    border-color: #f0dfe8;
+  }
   .day.selected {
     border-color: var(--color-primary);
     background: var(--color-surface-soft);
-    box-shadow: inset 0 0 0 1px var(--color-primary);
+    box-shadow:
+      inset 0 0 0 1px var(--color-primary),
+      0 6px 16px -8px rgb(91 63 143 / 45%);
   }
   /* El número va arriba a la izquierda; la Polaroid, centrada debajo. */
   .num {
     align-self: flex-start;
-    padding-left: 6px;
+    display: grid;
+    place-items: center;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    margin-left: 4px;
+    border-radius: var(--radius-sm);
     font-size: var(--text-sm);
-    line-height: 1.2;
+    font-weight: 500;
+    line-height: 1;
     font-variant-numeric: tabular-nums;
   }
+  /* Hoy: el número dentro de un círculo ciruela (y subrayado para no depender solo del color). */
   .day.today .num {
-    color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
     font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    box-shadow: var(--shadow-primary);
+  }
+  .day.today {
+    border-color: rgb(91 63 143 / 35%);
   }
   .out {
     display: flex;
-    justify-content: center;
     min-height: 4rem;
-    padding-top: 6px;
-    justify-content: flex-start;
-    padding-left: 6px;
-    border: 1px dashed var(--color-border-decor);
-    border-radius: var(--radius-sm);
-    color: var(--color-text-muted);
+    padding: 9px 0 0 10px;
+    border-radius: var(--radius-md);
+    color: #8f879a;
     font-size: var(--text-sm);
-    font-style: italic;
+    opacity: 0.55;
   }
   .thumb {
     position: relative;
@@ -893,17 +949,23 @@
   .pol {
     display: block;
     width: 100%;
-    max-width: 1.9rem;
+    max-width: 2rem;
     margin-inline: auto;
+    transition: transform var(--motion-base) var(--motion-ease);
+  }
+  .day:hover .pol {
+    transform: rotate(4deg) scale(1.06);
   }
   .plus::after {
     content: attr(data-more);
   }
   .plus {
     position: absolute;
-    top: -2px;
+    z-index: 2;
+    top: -4px;
     right: 1px;
-    padding: 0 4px;
+    padding: 0 5px;
+    border: 1.5px solid #fff;
     border-radius: var(--radius-pill);
     background: var(--color-primary);
     color: var(--color-on-primary);
@@ -914,19 +976,19 @@
   @container (min-width: 36rem) {
     .day,
     .out {
-      min-height: 5rem;
+      min-height: 5.25rem;
     }
     .pol {
-      max-width: 2.8rem;
+      max-width: 3rem;
     }
   }
   @container (min-width: 52rem) {
     .day,
     .out {
-      min-height: 5.5rem;
+      min-height: 6rem;
     }
     .pol {
-      max-width: 3.2rem;
+      max-width: 3.5rem;
     }
   }
 
@@ -960,6 +1022,8 @@
   .empty {
     margin: var(--space-4) 0 0;
     color: var(--color-text-muted);
+    font-family: var(--font-title);
+    font-style: italic;
     text-align: center;
   }
 
@@ -969,10 +1033,12 @@
     justify-content: space-between;
     gap: var(--space-3);
     margin-bottom: var(--space-4);
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--color-primary);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
+    border: 1px solid var(--color-border-decor);
+    border-left: 4px solid var(--color-primary);
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
+    box-shadow: var(--shadow-card);
   }
   .notice p {
     margin: 0;
@@ -996,7 +1062,7 @@
     padding: 0;
     overflow: auto;
     border: 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
     background: var(--color-card);
     color: var(--color-text);
     box-shadow: var(--shadow-lg);
@@ -1011,9 +1077,22 @@
     padding: var(--space-4) var(--gutter) calc(var(--space-5) + env(safe-area-inset-bottom));
   }
   .sheet-top {
+    position: relative;
     display: flex;
     justify-content: flex-end;
     margin-bottom: var(--space-2);
+  }
+  /* Asa de la hoja inferior (decorativa). */
+  .sheet-top::before {
+    content: '';
+    position: absolute;
+    top: -0.5rem;
+    left: 50%;
+    width: 2.5rem;
+    height: 4px;
+    margin-left: -1.25rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-border-decor);
   }
   @keyframes sheet-up {
     from {

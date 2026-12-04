@@ -1,77 +1,101 @@
 import {
+  pastelSet,
   petalDef,
   petalGradient,
-  petalRing,
+  type DrawOptions,
   type HeadDrawer,
   type Palette,
-  pastelSet,
 } from './common';
 import { f, mix } from '../svg';
+import { jitter } from '../rng';
 
 const PALETTES = pastelSet([
-  { dark: '#e3d8b8', mid: '#fbf6ea', light: '#ffffff', edge: '#a99a78' },
-  { dark: '#ead2da', mid: '#fcf0f3', light: '#ffffff', edge: '#a98490' },
-  { dark: '#ddd3ee', mid: '#f7f3fc', light: '#ffffff', edge: '#8f80a8' },
+  { dark: '#dcd2b4', mid: '#fdfaf0', light: '#ffffff', edge: '#9c8e6a' },
+  { dark: '#e8c4d0', mid: '#fdf0f4', light: '#ffffff', edge: '#a57786' },
+  { dark: '#d3c8ec', mid: '#f6f2fd', light: '#ffffff', edge: '#857598' },
 ]);
 
-/** Pétalo fino y largo, con la punta redondeada y una pequeña muesca. */
+/** Pétalo fino y largo, con la punta roma y dos dientecillos. */
 const PETAL =
-  'M0-8C-4-11-5.2-24-4.6-33C-4.3-38-2.6-41-1.2-41.4L0-40.2L1.2-41.4C2.6-41 4.3-38 4.6-33C5.2-24 4-11 0-8Z';
-const VEIN = 'M0-11C0-20 0-29 0-37';
-const SHINE = 'M-2.6-14C-3.4-22-3.4-30-2.4-36';
+  'M0-8C-3.8-11-5.4-23-5.1-33C-5-38-3.8-41.6-2.4-42.2L-1.2-41.5L0-42.5L1.2-41.5L2.4-42.2C3.8-41.6 5-38 5.1-33C5.4-23 3.8-11 0-8Z';
+/** Dos surcos y la mitad izquierda en leve sombra. */
+const GROOVES = 'M-1.3-12C-1.6-21-1.6-30-1.3-39M1.3-12C1.6-21 1.6-30 1.3-39';
+const FOLD = 'M0-8C-3.8-11-5.4-23-5.1-33C-5-38-3.8-41.6-2.4-42.2L-1.2-41.5C-1.4-30-1-18 0-8Z';
+
+function ring(o: DrawOptions, key: string, n: number, offset: number, scale: number): string {
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const a = offset + (360 / n) * i + jitter(o.rng, 2.5);
+    const k = scale * (1 + jitter(o.rng, 0.06));
+    out += `<use href="${o.defs.use(key)}" transform="rotate(${f(a)}) scale(${f(k)})"/>`;
+  }
+  return out;
+}
 
 export const drawMargarita: HeadDrawer = (o) => {
   const p = PALETTES[o.tone % 3] as Palette;
   const t = o.tone % 3;
+  const icon = o.detail === 'icon';
   o.defs.shape('margarita-petal', PETAL);
   const back = petalDef(o, `margarita-${t}-back`, {
     shape: 'margarita-petal',
-    fill: petalGradient(o, `margarita-${t}-gb`, p.dark, mix(p.mid, p.dark, 0.35), p.mid),
+    fill: petalGradient(o, `margarita-${t}-gb`, p.dark, mix(p.mid, p.dark, 0.4), p.mid),
     edge: p.edge,
-    edgeOpacity: 0.45,
-    edgeWidth: 0.7,
+    edgeOpacity: 0.4,
+    edgeWidth: 0.6,
   });
   const front = petalDef(o, `margarita-${t}-front`, {
     shape: 'margarita-petal',
-    fill: petalGradient(o, `margarita-${t}-gf`, mix(p.dark, p.mid, 0.3), p.mid, p.light),
+    fill: petalGradient(o, `margarita-${t}-gf`, mix(p.dark, p.mid, 0.2), p.mid, p.light),
     edge: p.edge,
-    edgeOpacity: 0.45,
-    edgeWidth: 0.7,
-    vein: VEIN,
-    shine: SHINE,
-    shineOpacity: 0.9,
+    edgeOpacity: 0.42,
+    edgeWidth: 0.6,
+    fold: FOLD,
+    foldColor: p.dark,
+    foldOpacity: 0.35,
+    vein: GROOVES,
+    veinOpacity: 0.28,
   });
-  const n = o.detail === 'icon' ? 14 : 18 + Math.floor(o.rng() * 3);
+  const n = icon ? 13 : 17 + Math.floor(o.rng() * 3);
   const spin = o.rng() * (360 / n);
-  let body = petalRing(o, back, n, spin + 180 / n, 0.93, 2.5);
-  body += petalRing(o, front, n, spin, 1, 2.5);
+  let body = ring(o, back, n, spin + 180 / n, 0.92);
+  body += ring(o, front, n, spin, 1);
 
-  // Centro en cúpula: florecillas amarillas apretadas, más oscuras abajo a la derecha.
+  // Botón central en cúpula: florecillas tubulares, más oscuras abajo a la derecha.
   o.defs.radial(
     'margarita-core',
     [
-      [0, '#fbe27a'],
-      [0.5, '#efc040'],
-      [0.9, '#d39a28'],
-      [1, '#b97d22'],
+      [0, '#fdeb8c'],
+      [0.45, '#f4c63c'],
+      [0.85, '#de9a1e'],
+      [1, '#c07a16'],
     ],
     40,
-    35,
-    70,
+    36,
+    68,
   );
-  body += `<circle r="${o.detail === 'icon' ? 13 : 10.5}" fill="${o.defs.ref('margarita-core')}" stroke="#a8742a" stroke-opacity=".55" stroke-width=".9"/>`;
-  if (o.detail !== 'icon') {
-    body += `<circle r="7.5" fill="none" stroke="#9a6a1f" stroke-opacity=".28" stroke-width="1.3" stroke-dasharray="1 1.7"/>`;
-    body += `<path d="M-6.5-3.5C-4.5-7.5 1-8.5 4.5-6.5" fill="none" stroke="#fff8dc" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round"/>`;
+  const r = icon ? 13 : 10.5;
+  body += `<circle r="${f(r + 0.8)}" fill="#9c6a1a" fill-opacity=".25"/>`;
+  body += `<circle r="${r}" fill="${o.defs.ref('margarita-core')}" stroke="#a46a18" stroke-opacity=".5" stroke-width=".8"/>`;
+  if (!icon) {
+    let rim = '';
+    const m = 26;
+    for (let i = 0; i < m; i++) {
+      const a = (Math.PI * 2 * i) / m;
+      rim += `<circle cx="${f(Math.cos(a) * 9)}" cy="${f(Math.sin(a) * 9)}" r=".9"/>`;
+    }
+    body += `<g fill="#fbe48a" stroke="#b37a1c" stroke-opacity=".5" stroke-width=".35">${rim}</g>`;
+    body += `<path d="M-6-3.5C-4.5-7 0-8 3.8-6.6" fill="none" stroke="#fffbe6" stroke-opacity=".85" stroke-width="1.3" stroke-linecap="round"/>`;
   }
   if (o.detail === 'full') {
+    const GOLDEN = Math.PI * (3 - Math.sqrt(5));
     let dots = '';
-    for (let i = 0; i < 26; i++) {
-      const a = o.rng() * Math.PI * 2;
-      const d = Math.sqrt(o.rng()) * 8.5;
-      dots += `<circle cx="${f(Math.cos(a) * d)}" cy="${f(Math.sin(a) * d)}" r="${f(0.45 + o.rng() * 0.45)}"/>`;
+    for (let i = 1; i <= 34; i++) {
+      const d = 7.4 * Math.sqrt(i / 34);
+      const a = i * GOLDEN;
+      dots += `<circle cx="${f(Math.cos(a) * d)}" cy="${f(Math.sin(a) * d)}" r=".5"/>`;
     }
-    body += `<g fill="#8a5a1f" fill-opacity=".35">${dots}</g>`;
+    body += `<g fill="#8a5414" fill-opacity=".4">${dots}</g>`;
   }
   return { body, radius: 42, attach: { x: 0, y: 30 }, leaf: 'lance' };
 };

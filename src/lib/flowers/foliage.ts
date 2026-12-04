@@ -30,23 +30,23 @@ const LEAVES: Record<LeafKind, { d: string; half: string; rib: string; veins: st
 
 const LEAF_LENGTH: Record<LeafKind, number> = { lance: 40, broad: 42, strap: 62 };
 
-/** Verdes salvia suavizados hacia el papel (pastel). */
+/** Verdes salvia, apenas velados hacia el papel. */
 const PAPER = '#fbf8f2';
 const softGreen = (c: string, t: number) => mix(c, PAPER, t);
 const GREENS: readonly (readonly [string, string, string])[] = [
-  ['#4a6444', '#6f8a66', '#9db592'],
-  ['#52704f', '#7a9671', '#a8bf9d'],
-  ['#4d6a52', '#6c8c78', '#9dbaa6'],
+  ['#3b5c3a', '#62895a', '#a2c290'],
+  ['#466b40', '#74985f', '#b3cb94'],
+  ['#3a6150', '#5f8f78', '#9fc4ae'],
 ].map(
   ([a, b, c]) =>
     [
-      softGreen(a as string, 0.2),
-      softGreen(b as string, 0.18),
-      softGreen(c as string, 0.12),
+      softGreen(a as string, 0.08),
+      softGreen(b as string, 0.06),
+      softGreen(c as string, 0.04),
     ] as const,
 );
 
-const STEM_COLOR = '#74896b';
+const STEM_COLOR = '#61805a';
 
 function leafGradient(defs: Defs, tone: number): string {
   const g = GREENS[tone % 3] as readonly [string, string, string];
@@ -73,13 +73,13 @@ export function leaf(
   const spec = LEAVES[kind];
   defs.shape(`leaf-${kind}`, spec.d);
   const k = length / LEAF_LENGTH[kind];
-  let inner = `<use href="${defs.use(`leaf-${kind}`)}" fill="${leafGradient(defs, tone)}" stroke="#2f4a2e" stroke-opacity=".38" stroke-width="${f(0.8 / k)}" stroke-linejoin="round"/>`;
+  let inner = `<use href="${defs.use(`leaf-${kind}`)}" fill="${leafGradient(defs, tone)}" stroke="#24402a" stroke-opacity=".42" stroke-width="${f(0.8 / k)}" stroke-linejoin="round"/>`;
   if (detail !== 'icon') {
-    inner += `<path d="${spec.half}" fill="#2f4a2e" fill-opacity=".12"/>`;
-    inner += `<path d="${spec.rib}" fill="none" stroke="#e1ead9" stroke-opacity=".7" stroke-width="${f(1 / k)}" stroke-linecap="round"/>`;
+    inner += `<path d="${spec.half}" fill="#24402a" fill-opacity=".2"/>`;
+    inner += `<path d="${spec.rib}" fill="none" stroke="#eef5e4" stroke-opacity=".75" stroke-width="${f(1 / k)}" stroke-linecap="round"/>`;
   }
   if (detail === 'full' && spec.veins) {
-    inner += `<path d="${spec.veins}" fill="none" stroke="#e1ead9" stroke-opacity=".4" stroke-width="${f(0.7 / k)}" stroke-linecap="round"/>`;
+    inner += `<path d="${spec.veins}" fill="none" stroke="#eef5e4" stroke-opacity=".45" stroke-width="${f(0.7 / k)}" stroke-linecap="round"/>`;
   }
   return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${f(k)})">${inner}</g>`;
 }
@@ -102,7 +102,7 @@ export function stem(
   const d = `M${f(ax)} ${f(ay)}C${f(c1x)} ${f(c1y)} ${f(c2x)} ${f(c2y)} ${f(bx)} ${f(by)}`;
   let out = `<path d="${d}" fill="none" stroke="${STEM_COLOR}" stroke-width="${f(width)}" stroke-linecap="round"/>`;
   if (detail === 'full') {
-    out += `<path d="${d}" fill="none" stroke="#a8bf9d" stroke-opacity=".5" stroke-width="${f(width * 0.28)}" stroke-linecap="round" transform="translate(${f(-width * 0.18)} 0)"/>`;
+    out += `<path d="${d}" fill="none" stroke="#c3d9ad" stroke-opacity=".55" stroke-width="${f(width * 0.28)}" stroke-linecap="round" transform="translate(${f(-width * 0.18)} 0)"/>`;
   }
   return out;
 }

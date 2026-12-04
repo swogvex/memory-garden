@@ -172,13 +172,16 @@
 
 <style>
   .shell {
-    --bar-h: 4rem;
+    /* Alto del dock flotante y su separación del borde inferior. */
+    --dock-h: 4rem;
+    --dock-gap: 0.75rem;
     min-height: 100vh;
     min-height: 100dvh;
   }
   .content {
     min-width: 0;
-    padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom));
+    /* El dock flota sobre el contenido: el final de la página queda siempre por encima. */
+    padding-bottom: calc(var(--dock-h) + var(--dock-gap) + env(safe-area-inset-bottom) + 1.5rem);
   }
   .topbar {
     display: grid;
@@ -208,7 +211,8 @@
     grid-area: title;
     min-width: 0;
     margin: 0;
-    font-size: clamp(1.75rem, 5vw, 2.4rem);
+    font-size: clamp(1.9rem, 5vw, 2.75rem);
+    letter-spacing: -0.01em;
     overflow-wrap: anywhere;
   }
   .subtitle {
@@ -237,30 +241,56 @@
     flex: none;
     display: grid;
     place-items: center;
-    width: var(--tap-min);
-    height: var(--tap-min);
-    border: 2px solid #fff;
+    width: 3rem;
+    height: 3rem;
+    border: 3px solid #fff;
     border-radius: var(--radius-pill);
     background: var(--color-surface-soft);
-    box-shadow: var(--shadow-sm);
+    box-shadow:
+      0 0 0 1px var(--color-border-decor),
+      var(--shadow-card);
     color: var(--color-primary);
     overflow: hidden;
+    transition:
+      transform var(--motion-fast),
+      box-shadow var(--motion-fast);
+  }
+  .avatar:hover {
+    transform: translateY(-1px) scale(1.04);
+    box-shadow:
+      0 0 0 1px var(--mg-lila),
+      var(--shadow-hover);
   }
 
-  /* Móvil: barra inferior */
+  /* Dock flotante (móvil y escritorio): una cápsula centrada abajo que flota sobre el contenido. */
   .nav {
     position: fixed;
-    inset: auto 0 0 0;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--dock-gap));
     z-index: 20;
-    padding-bottom: env(safe-area-inset-bottom);
-    border-top: 1px solid var(--color-border-decor);
-    background: var(--color-bg);
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    width: calc(100% - 1rem);
+    max-width: 30rem;
+    padding: 0.375rem;
+    border: 1px solid var(--color-border-decor);
+    border-radius: var(--radius-xl);
+    background: rgb(255 253 249 / 88%);
+    box-shadow:
+      0 1px 2px rgb(55 49 63 / 6%),
+      0 18px 40px -16px rgb(55 33 99 / 35%);
+    backdrop-filter: blur(14px) saturate(1.2);
   }
   .brand {
     display: none;
   }
   ul {
     display: flex;
+    flex: 1 1 auto;
+    gap: 2px;
+    min-width: 0;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -275,30 +305,35 @@
     align-items: center;
     justify-content: center;
     gap: 2px;
-    min-height: var(--bar-h);
-    padding: var(--space-2) 0;
+    min-height: 3.25rem;
+    padding: var(--space-1) 0;
+    border-radius: var(--radius-lg);
     color: var(--color-text-muted);
     text-align: center;
     text-decoration: none;
+    transition:
+      background var(--motion-fast),
+      color var(--motion-fast);
+  }
+  li a:hover {
+    background: rgb(239 232 248 / 70%);
+    color: var(--color-primary);
   }
   li a[aria-current='page'] {
-    color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    box-shadow: var(--shadow-primary);
     font-weight: 600;
-  }
-  /* Móvil: el icono activo va en una cápsula lavanda (como el menú de escritorio). */
-  li a[aria-current='page'] .icon {
-    box-sizing: content-box;
-    padding: 2px 12px;
-    border-radius: var(--radius-control);
-    background: var(--color-surface-soft);
   }
   .label {
     display: block;
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     letter-spacing: -0.01em;
   }
   .icon {
     flex: none;
+    width: 1.375rem;
+    height: 1.375rem;
   }
   @media (max-width: 23.75rem) {
     .label {
@@ -321,17 +356,10 @@
         flex-direction: column;
         min-height: 0;
       }
-      .nav {
-        position: static;
-        order: 2;
-        flex: none;
-      }
       .content {
-        order: 1;
         flex: 1 1 auto;
         overflow-y: auto;
         overscroll-behavior: contain;
-        padding-bottom: 0;
       }
       /* El enlace de salto cae bajo el contenedor fijo: se fija para que se vea al enfocarlo. */
       :global(.skip-link:focus) {
@@ -342,101 +370,79 @@
       }
     }
   }
-  /* Escritorio y tableta: menú lateral */
+  /* Escritorio y tableta: marca, separador y secciones con texto, en una sola fila. */
   @media (min-width: 48rem) {
     .shell {
-      display: grid;
-      grid-template-columns: 14rem minmax(0, 1fr);
-    }
-    .content {
-      padding-bottom: 0;
+      --dock-h: 3.5rem;
+      --dock-gap: 1.25rem;
     }
     .nav {
-      position: sticky;
-      top: 0;
-      align-self: start;
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-5);
-      height: 100vh;
-      height: 100dvh;
-      padding: var(--space-5) var(--space-3);
-      border-top: 0;
-      border-right: 1px solid var(--color-border-decor);
-    }
-    .brand {
-      display: block;
-      padding: 0 var(--space-3);
-      font-family: var(--font-title);
-      font-size: var(--text-lg);
-      font-weight: 600;
-      color: var(--color-text);
-      text-decoration: none;
-    }
-    ul {
-      flex-direction: column;
-      gap: var(--space-1);
-    }
-    li a {
-      flex-direction: row;
-      justify-content: flex-start;
-      gap: var(--space-3);
-      min-height: var(--tap-min);
-      padding: var(--space-3);
-      border-radius: var(--radius-md);
-      text-align: left;
-    }
-    li a[aria-current='page'] {
-      background: var(--color-surface-soft);
-    }
-    li a[aria-current='page'] .icon {
-      padding: 0;
-      background: none;
-    }
-    .label {
-      font-size: var(--text-base);
-    }
-    .topbar,
-    main {
-      padding-inline: var(--space-6);
-    }
-    .nav {
-      background: rgb(255 253 249 / 55%);
+      width: auto;
+      max-width: calc(100% - 2rem);
     }
     .brand {
       display: flex;
       align-items: center;
       gap: var(--space-2);
+      min-height: 2.75rem;
+      margin-right: var(--space-1);
+      padding: 0 var(--space-4) 0 var(--space-2);
+      border-right: 1px solid var(--color-border-decor);
+      color: var(--color-text);
+      font-family: var(--font-title);
+      font-size: 1.05rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
     }
     .brand::before {
       content: '';
       flex: none;
-      width: 2rem;
-      height: 2rem;
+      width: 1.75rem;
+      height: 1.75rem;
       background: url('/decor/mark.svg') no-repeat center / contain;
     }
-    /* Macizo de flores al pie del menú: nace del borde inferior y se mece (decorativo). */
-    .nav::after {
+    li {
+      flex: none;
+    }
+    li a {
+      flex-direction: row;
+      gap: var(--space-2);
+      min-height: 2.75rem;
+      padding: 0 var(--space-4);
+      border-radius: var(--radius-md);
+    }
+    .label {
+      font-size: var(--text-sm);
+      letter-spacing: 0;
+    }
+    .icon {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+    .topbar,
+    main {
+      padding-inline: var(--space-6);
+    }
+  }
+  /* Macizo de flores en la esquina inferior izquierda, detrás del contenido (solo con sitio de sobra). */
+  @media (min-width: 80rem) and (min-height: 42rem) {
+    .shell::before {
       content: '';
-      position: absolute;
+      position: fixed;
       left: 0;
       bottom: 0;
-      width: 100%;
+      z-index: -1;
+      width: 13rem;
       height: 15rem;
       background: url('/decor/nav.svg') no-repeat left bottom / contain;
       transform-origin: 30% 100%;
       pointer-events: none;
     }
   }
-  @media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
-    .nav::after {
+  @media (min-width: 80rem) and (min-height: 42rem) and (prefers-reduced-motion: no-preference) {
+    .shell::before {
       animation: mg-sway 8.5s ease-in-out infinite alternate;
-    }
-  }
-  /* Ventanas bajas: sin adorno, para que nunca tape los enlaces. */
-  @media (min-width: 48rem) and (max-height: 42rem) {
-    .nav::after {
-      display: none;
     }
   }
 </style>

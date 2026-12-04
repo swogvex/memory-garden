@@ -1,9 +1,12 @@
 import { f, spriteHref } from '@/lib/flowers';
 import type { BouquetLayout, PlacedFiller } from './model';
 import { stemPath } from './stem-geometry';
+import { wrapPaths } from './wrap';
 
 const LEAF = 'M0 0C-9-8-12-26-2-44C10-28 9-8 0 0Z';
 const STEM = '#7a8f70';
+/** Encuadre de la miniatura: solo la zona que ocupa el ramo (el lienzo es 600 × 700). Proporción 6 : 7. */
+const THUMB_VIEWBOX = '50 70 500 583';
 
 /** Relleno simplificado para la miniatura: unas pocas formas planas, sin degradados. */
 function fillerThumb(fi: PlacedFiller): string {
@@ -55,5 +58,8 @@ export function renderBouquetThumb(layout: BouquetLayout): string {
   const more = layout.overflow
     ? `<circle cx="${f(layout.overflow.x)}" cy="${f(layout.overflow.y)}" r="22" fill="#d3c0e8" stroke="#7f68ad" stroke-opacity=".4" stroke-width="2"/>`
     : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${layout.width} ${layout.height}" aria-hidden="true" focusable="false">${stems}${leaves}${filler}${bow}${heads}${more}</svg>`;
+  const w = wrapPaths(layout);
+  const back = `<path d="${w.back}" fill="#f2d6e0" stroke="#d6a9bb" stroke-width="2"/><path d="${w.backInner}" fill="#fbeef2"/>`;
+  const front = `<path d="${w.frontRight}" fill="#e6dcf3" stroke="#bfaedb" stroke-width="2"/><path d="${w.frontLeft}" fill="#f4eff9" stroke="#bfaedb" stroke-width="2"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${THUMB_VIEWBOX}" aria-hidden="true" focusable="false">${back}${stems}${leaves}${filler}${front}${bow}${heads}${more}</svg>`;
 }
