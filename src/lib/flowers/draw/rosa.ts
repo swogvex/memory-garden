@@ -1,111 +1,108 @@
 import {
   WHITE,
+  pastelSet,
   petalDef,
   petalGradient,
   petalRing,
+  polar,
   shadeCircle,
   speckles,
   type HeadDrawer,
   type Palette,
-  pastelSet,
 } from './common';
 import { f, mix } from '../svg';
 
 const PALETTES = pastelSet([
-  { dark: '#b84d6c', mid: '#e07f9b', light: '#f8d3dc', edge: '#8f3a55' },
-  { dark: '#a8405f', mid: '#d86b89', light: '#f4c0cd', edge: '#822f4b' },
-  { dark: '#c9708a', mid: '#eaa2b5', light: '#fde6ec', edge: '#9a4a62' },
+  { dark: '#a8324f', mid: '#dd6f8c', light: '#fcd7e0', edge: '#74203a' },
+  { dark: '#b8434a', mid: '#e88a85', light: '#fde0d6', edge: '#7e2a30' },
+  { dark: '#c0587a', mid: '#efa0b6', light: '#fff1f4', edge: '#8c3a56' },
 ]);
 
-/** Pétalo ancho y abombado, con el borde superior algo ondulado (como una rosa abierta). */
+/** Pétalo exterior: ancho, con el borde vuelto hacia fuera que forma una punta suave en el centro. */
 const PETAL =
-  'M0 0C-15-2-26-13-25-27C-24-36-17-41-9-40C-5-42-2-41 0-39C2-41 5-42 9-40C17-41 24-36 25-27C26-13 15-2 0 0Z';
-/** Borde enrollado hacia fuera: una franja clara justo bajo el filo. */
-const ROLL = 'M-23-30C-19-37-12-39-8-38C-4-40 4-40 8-38C12-39 19-37 23-30';
-/** Sombra del pliegue bajo el borde enrollado. */
-const UNDER = 'M-22-27C-14-33 14-33 22-27C14-30-14-30-22-27Z';
-/** Pétalo interior: más estrecho y alto, como una copa que envuelve el centro. */
-const CUP = 'M0 0C-12-1-19-10-18-21C-17-30-9-34 0-33C9-34 17-30 18-21C19-10 12-1 0 0Z';
-const CUP_ROLL = 'M-15-25C-10-31-4-32 0-31C4-32 10-31 15-25';
+  'M0 0C-14-2-25-12-26-25C-27-34-21-40-13-41C-8-42-3-42 0-45C3-42 8-42 13-41C21-40 27-34 26-25C25-12 14-2 0 0Z';
+/** Filo enrollado (luz) y la sombra que deja debajo. */
+const ROLL = 'M-24-30C-21-37-15-39-9-40C-5-40-2-41 0-43C2-41 5-40 9-40C15-39 21-37 24-30';
+const UNDER = 'M-25-27C-17-35-6-37 0-41C6-37 17-35 25-27C17-31 7-32 0-35.5C-7-32-17-31-25-27Z';
+const VEINS = 'M0-4C-1-15-1-26 0-35M-4-5C-10-14-14-22-17-29M4-5C10-14 14-22 17-29';
+/** Pétalo interior en copa: más ancho que alto, abraza el centro. */
+const CUP =
+  'M0 0C-13-1-21-9-21-18C-21-25-14-29-7-29C-4-30-1-30 0-31C1-30 4-30 7-29C14-29 21-25 21-18C21-9 13-1 0 0Z';
+const CUP_ROLL = 'M-19-22C-16-27-10-28-5-28C-2-29 2-29 5-28C10-28 16-27 19-22';
+
+/** Media luna de un pétalo enrollado del corazón: arco exterior y curva interior más cerrada. */
+function wrap(r: number, from: number, span: number): string {
+  const to = from + span;
+  return `M${polar(r, from)}A${f(r)} ${f(r)} 0 1 1 ${polar(r, to)}A${f(r * 0.8)} ${f(r * 0.8)} 0 1 0 ${polar(r, from)}Z`;
+}
 
 export const drawRosa: HeadDrawer = (o) => {
   const p = PALETTES[o.tone % 3] as Palette;
   const t = o.tone % 3;
+  const icon = o.detail === 'icon';
   o.defs.shape('rosa-petal', PETAL);
   o.defs.shape('rosa-cup', CUP);
-  const deep = mix(p.dark, '#5a1f33', 0.25);
+  const deep = mix(p.dark, '#4a1426', 0.3);
 
-  // Cuatro capas: las de fuera, abiertas y claras; las de dentro, más cerradas y más intensas.
-  const layers = [
-    { k: 0, shape: 'rosa-petal', roll: ROLL },
-    { k: 1, shape: 'rosa-petal', roll: ROLL },
-    { k: 2, shape: 'rosa-cup', roll: CUP_ROLL },
-    { k: 3, shape: 'rosa-cup', roll: CUP_ROLL },
-  ].map(({ k, shape, roll }) => {
-    const fill = petalGradient(
-      o,
-      `rosa-${t}-g${k}`,
-      mix(p.dark, deep, 0.1 + k * 0.1),
-      mix(p.mid, p.dark, k * 0.12),
-      mix(p.light, WHITE, 0.3 - k * 0.08),
-    );
-    return petalDef(o, `rosa-${t}-p${k}`, {
+  const ring = (k: number, shape: string) =>
+    petalDef(o, `rosa-${t}-p${k}`, {
       shape,
-      fill,
+      fill: petalGradient(
+        o,
+        `rosa-${t}-g${k}`,
+        mix(p.dark, deep, k * 0.12),
+        mix(p.mid, p.dark, k * 0.14),
+        mix(p.light, WHITE, 0.35 - k * 0.1),
+      ),
       edge: p.edge,
-      edgeOpacity: 0.5,
-      ...(shape === 'rosa-petal' ? { fold: UNDER } : {}),
-      foldColor: p.edge,
-      foldOpacity: 0.16,
-      shine: roll,
-      shineOpacity: 0.55,
+      edgeOpacity: 0.42,
+      edgeWidth: 0.8,
+      ...(shape === 'rosa-petal' ? { fold: UNDER, vein: VEINS } : {}),
+      foldColor: deep,
+      foldOpacity: 0.2,
+      veinColor: p.dark,
+      shine: shape === 'rosa-petal' ? ROLL : CUP_ROLL,
+      shineOpacity: 0.75,
     });
-  });
+  const outer = ring(0, 'rosa-petal');
+  const second = ring(1, 'rosa-petal');
+  const cup = ring(2, 'rosa-cup');
 
-  const outer = 5 + (o.rng() > 0.5 ? 1 : 0);
   const spin = o.rng() * 72;
-  let body = petalRing(o, layers[0] as string, outer, spin, 1, 5);
-  body += shadeCircle(o, 'rosa', 30, deep, 0.36);
-  body += petalRing(o, layers[1] as string, 5, spin + 36, 0.78, 5);
-  body += shadeCircle(o, 'rosa', 22, deep, 0.4);
-  body += petalRing(o, layers[2] as string, 4, spin + 12, 0.74, 5);
-  body += petalRing(o, layers[3] as string, 3, spin + 70, 0.52, 6);
+  let body = petalRing(o, outer, 5, spin, 1, 4);
+  body += shadeCircle(o, 'rosa', 31, deep, 0.4);
+  body += petalRing(o, second, 5, spin + 36, 0.8, 5);
+  body += shadeCircle(o, 'rosa', 24, deep, 0.42);
+  body += petalRing(o, cup, 5, spin + 14, 0.68, 6);
 
-  // Corazón en espiral: pétalos en media luna, cada vez más pequeños, enrollados sobre sí mismos.
-  o.defs.shape('rosa-curl', 'M-9 3C-11-5-4-11 4-10C9-9 11-5 10-1C7-6 2-7-2-6C-6-5-8-1-9 3Z');
+  // Corazón: pétalos enrollados en espiral, cada uno más pequeño y más intenso que el anterior.
   o.defs.radial(
-    `rosa-${t}-heart`,
+    `rosa-${t}-wrap`,
     [
-      [0, mix(deep, p.dark, 0.2)],
-      [0.75, mix(p.mid, p.dark, 0.3)],
-      [1, p.mid],
+      [0, deep],
+      [0.62, mix(p.dark, p.mid, 0.35)],
+      [1, mix(p.mid, p.light, 0.55)],
     ],
     50,
     50,
-    60,
+    62,
   );
-  o.defs.radial(
-    `rosa-${t}-curl`,
-    [
-      [0, mix(p.dark, deep, 0.3)],
-      [0.6, mix(p.mid, p.dark, 0.2)],
-      [1, mix(p.light, WHITE, 0.2)],
-    ],
-    50,
-    100,
-    90,
-  );
-  body += `<g transform="rotate(${f(spin)})">`;
-  body += `<circle r="10.5" fill="${o.defs.ref(`rosa-${t}-heart`)}"/>`;
-  const curls = o.detail === 'icon' ? 2 : 4;
-  for (let i = 0; i < curls; i++) {
-    const k = 1.05 - i * 0.2;
-    body += `<use href="${o.defs.use('rosa-curl')}" transform="rotate(${f(i * 105)}) scale(${f(k)})" fill="${o.defs.ref(`rosa-${t}-curl`)}" stroke="${p.edge}" stroke-opacity=".45" stroke-width=".7"/>`;
+  body += `<circle r="15.5" fill="${deep}" fill-opacity=".85"/>`;
+  const turns = icon ? 3 : o.detail === 'lite' ? 6 : 7;
+  let lips = '';
+  for (let i = 0; i < turns; i++) {
+    const r = 15 * Math.pow(0.82, i);
+    const from = spin + i * 131;
+    const shift = polar(r * 0.14, from + 305);
+    body += `<path d="${wrap(r, from, 250)}" transform="translate(${shift})" fill="${o.defs.ref(`rosa-${t}-wrap`)}" stroke="${p.edge}" stroke-opacity=".45" stroke-width="${icon ? 1.2 : 0.6}" stroke-linejoin="round"/>`;
+    if (!icon) {
+      lips += `<path d="M${polar(r, from + 30)}A${f(r)} ${f(r)} 0 0 1 ${polar(r, from + 200)}" transform="translate(${shift})"/>`;
+    }
   }
-  if (o.detail !== 'icon') {
-    body += `<path d="M2.5 0.5C1.5-1.5-1-1-1 0.8" fill="none" stroke="${deep}" stroke-opacity=".7" stroke-width="1" stroke-linecap="round"/>`;
+  if (lips) {
+    body += `<g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round">${lips}</g>`;
   }
-  body += '</g>';
-  body += speckles(o, 22, 34, p.edge);
+  body += `<circle r="${f(15 * Math.pow(0.82, turns) * 0.7)}" fill="${deep}"/>`;
+  body += speckles(o, 18, 34, p.edge);
   return { body, radius: 38, attach: { x: 0, y: 32 }, leaf: 'lance' };
 };

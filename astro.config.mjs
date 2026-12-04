@@ -6,6 +6,8 @@ import cloudflare from '@astrojs/cloudflare';
 // https://astro.build/config
 export default defineConfig({
   session: false,
+  // La barra de Astro en desarrollo ocupa el mismo sitio que el dock flotante y le roba los clics.
+  devToolbar: { enabled: false },
   integrations: [svelte()],
   adapter: cloudflare({ imageService: 'passthrough' }),
   // D-085: CSP en dos partes. Astro añade a cada página una <meta http-equiv="content-security-policy"> con

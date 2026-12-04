@@ -389,10 +389,11 @@
   .notice {
     max-width: 36rem;
     margin-bottom: var(--space-4);
-    padding: var(--space-4);
-    border: 1px solid var(--color-border-control);
+    padding: var(--space-5);
+    border: 1px solid var(--color-border-decor);
     border-radius: var(--radius-lg);
     background: var(--color-card);
+    box-shadow: var(--shadow-card);
   }
   .state h2 {
     font-size: var(--text-lg);
@@ -404,10 +405,9 @@
     justify-content: space-between;
     gap: var(--space-3);
     max-width: none;
-    padding: var(--space-3) var(--space-4);
-    border-color: var(--color-primary);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
+    border-left: 4px solid var(--color-primary);
+    border-radius: var(--radius-lg);
   }
   .notice p {
     margin: 0;
@@ -419,30 +419,44 @@
     padding: 0 var(--space-4);
     border: 1px solid var(--color-border-control);
     border-radius: var(--radius-control);
-    background: var(--color-card);
+    background: #fff;
     color: var(--color-primary);
     font: inherit;
+    font-weight: 600;
     cursor: pointer;
+    transition:
+      background var(--motion-fast),
+      color var(--motion-fast);
+  }
+  .secondary:hover:not(:disabled) {
+    background: var(--color-surface-soft);
   }
   .primary {
     border-color: transparent;
     background: var(--color-primary);
     color: var(--color-on-primary);
-    font-weight: 600;
+    box-shadow: var(--shadow-primary);
   }
   .secondary:disabled {
-    opacity: 0.6;
+    opacity: 0.45;
     cursor: default;
+  }
+  .more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-inline: auto;
+    padding-inline: var(--space-6);
   }
 
   .search {
     display: grid;
     gap: var(--space-3);
     justify-items: start;
-    margin-bottom: var(--space-4);
-    padding: var(--space-4);
+    margin-bottom: var(--space-5);
+    padding: var(--space-5);
     border: 1px solid var(--color-border-decor);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xl);
     background: var(--color-card);
     box-shadow: var(--shadow-card);
   }
@@ -461,21 +475,38 @@
     gap: var(--space-3);
   }
   label {
+    font-size: var(--text-sm);
     font-weight: 600;
   }
   input,
   select {
     width: 100%;
     min-width: 0;
-    min-height: var(--tap-min);
-    padding: 0 var(--space-3);
+    min-height: 3rem;
+    padding: 0 var(--space-4);
     border: 1px solid var(--color-border-control);
     border-radius: var(--radius-md);
-    background: var(--color-bg);
+    background: #fff;
     color: var(--color-text);
     font: inherit;
     /* 16 px como mínimo: Safari iOS no amplía la página al enfocar el campo. */
     font-size: max(1rem, 16px);
+    transition: box-shadow var(--motion-fast);
+  }
+  input:focus-visible,
+  select:focus-visible {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow:
+      0 0 0 3px #fff,
+      0 0 0 5px var(--color-focus);
+  }
+  /* Lupa dentro del buscador (decorativa; SVG propio, mismo origen). */
+  .query input {
+    min-height: 3.25rem;
+    padding-left: 2.75rem;
+    border-radius: var(--radius-control);
+    background: #fff url('/decor/search.svg') no-repeat 1rem center / 1.25rem;
   }
   .hint {
     margin: 0;
@@ -486,7 +517,9 @@
   .count {
     min-height: 1.5em;
     margin: 0 0 var(--space-3);
-    font-weight: 600;
+    font-family: var(--font-title);
+    font-size: 1.15rem;
+    font-weight: 500;
   }
   .none {
     color: var(--color-text-muted);
@@ -494,7 +527,7 @@
   .results {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-    gap: var(--space-2);
+    gap: var(--space-3);
     margin: 0 0 var(--space-4);
     padding: 0;
     list-style: none;
@@ -506,29 +539,43 @@
     width: 100%;
     height: 100%;
     min-height: var(--tap-min);
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
     border: 1px solid var(--color-border-decor);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
     background: var(--color-card);
+    box-shadow:
+      0 1px 2px rgb(55 49 63 / 4%),
+      0 6px 16px -10px rgb(91 63 143 / 25%);
     color: var(--color-text);
     font: inherit;
     text-align: left;
     cursor: pointer;
+    transition:
+      transform var(--motion-base) var(--motion-ease),
+      box-shadow var(--motion-base) var(--motion-ease);
   }
   .row:hover {
-    background: var(--color-surface-soft);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
   }
   .pol {
     flex: none;
     display: block;
-    width: 2.75rem;
+    width: 3.25rem;
+    padding-top: 4px;
+    transition: transform var(--motion-base) var(--motion-ease);
+  }
+  .row:hover .pol {
+    transform: rotate(4deg);
   }
   .text {
     display: grid;
     min-width: 0;
   }
   .title {
-    font-weight: 600;
+    font-family: var(--font-title);
+    font-size: 1.05rem;
+    font-weight: 500;
     overflow-wrap: anywhere;
   }
   .meta {

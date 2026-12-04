@@ -4,29 +4,32 @@ import { jitter } from '../rng';
 
 /** Cuatro colores por tono: la mezcla de azules, rosas y lilas de una hortensia real. */
 const COLORS: readonly (readonly string[])[] = [
-  ['#8fb0e3', '#a9bdf0', '#b8a6dd', '#c9d7f6'],
-  ['#e795b4', '#f2b6cb', '#d8a6d6', '#f7d3e2'],
-  ['#b8a0d9', '#cbb8ec', '#a3b4ea', '#e2d5f6'],
+  ['#7c9fe0', '#9cb4f2', '#a996dc', '#c3d3f8'],
+  ['#e5809f', '#f2a8c0', '#cf93d0', '#f8cadb'],
+  ['#a98bd6', '#c2a9ee', '#8ea6ea', '#ddcdf7'],
 ];
 
-/** Pétalo redondeado de una florecilla (cuatro forman una flor de cruz). */
+/** Pétalo ovalado de una florecilla, con la punta apenas marcada (cuatro forman una flor de cruz). */
 const PETAL =
-  'M0 0C-3.6-0.6-6.4-4-5.6-7.6C-5-10.6-2.4-12 0-11.4C2.4-12 5-10.6 5.6-7.6C6.4-4 3.6-0.6 0 0Z';
+  'M0 0C-4-1-6.8-4.6-6-8.4C-5.2-11.4-2.2-12.6 0-13.2C2.2-12.6 5.2-11.4 6-8.4C6.8-4.6 4-1 0 0Z';
 
 function floret(o: DrawOptions, variant: number): string {
-  const color = soft((COLORS[o.tone % 3] as readonly string[])[variant] as string, 0.15);
+  const color = soft((COLORS[o.tone % 3] as readonly string[])[variant] as string, 0.06);
   const key = `hortensia-${o.tone % 3}-${variant}`;
   o.defs.radial(`${key}-g`, [
-    [0, mix(color, '#3b3f7a', 0.3)],
-    [0.45, color],
-    [1, mix(color, WHITE, 0.6)],
+    [0, mix(color, '#2f3470', 0.35)],
+    [0.5, color],
+    [1, mix(color, WHITE, 0.55)],
   ]);
   const edge = mix(color, '#2f3470', 0.5);
   let inner = '';
   for (let i = 0; i < 4; i++) {
     inner += `<use href="${o.defs.use('hortensia-petal')}" transform="rotate(${i * 90 + 45})" fill="${o.defs.ref(`${key}-g`)}" stroke="${edge}" stroke-opacity=".42" stroke-width=".6"/>`;
   }
-  inner += `<circle r="1.5" fill="${mix(color, '#2f3470', 0.35)}"/><circle r=".7" fill="#fffbe8"/>`;
+  if (o.detail !== 'icon') {
+    inner += `<path d="M0-2.5L0-10M-2.5 0L-10 0M0 2.5L0 10M2.5 0L10 0" transform="rotate(45)" stroke="#fff" stroke-opacity=".35" stroke-width=".6" stroke-linecap="round"/>`;
+  }
+  inner += `<circle r="1.6" fill="${mix(color, '#2f3470', 0.45)}"/><circle r=".75" fill="#fff8dc"/>`;
   o.defs.group(key, inner);
   return key;
 }
@@ -36,13 +39,13 @@ export const drawHortensia: HeadDrawer = (o) => {
   const t = o.tone % 3;
   const keys = [0, 1, 2, 3].map((v) => floret(o, v));
   // Cúpula: más clara arriba a la izquierda y en sombra abajo; da volumen a la bola.
-  const dome = soft((['#a9b6ea', '#e3a9c4', '#c2b0e6'] as const)[t] as string, 0.15);
+  const dome = soft((['#8f9fe0', '#d98fb2', '#a996dc'] as const)[t] as string, 0.08);
   o.defs.radial(
     `hortensia-dome-${t}`,
     [
       [0, mix(dome, WHITE, 0.25)],
       [0.6, dome],
-      [1, mix(dome, '#4b5598', 0.5)],
+      [1, mix(dome, '#363e80', 0.6)],
     ],
     38,
     32,

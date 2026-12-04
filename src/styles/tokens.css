@@ -18,7 +18,9 @@
   --color-primary-hover: #4a3277;
   --color-on-primary: #ffffff;
   --color-border-control: #7a5fa8;
-  --color-border-decor: var(--mg-lila);
+  /* Solo decorativo (separadores y contornos de tarjetas): suave para que el papel respire. */
+  --color-border-decor: #e6dcf2;
+  --color-border-soft: rgb(91 63 143 / 10%);
   --color-focus: #5b3f8f;
   --color-error: #9b2c3f;
 
@@ -26,8 +28,13 @@
   --color-card: #fffdf9; /* tarjetas de papel claro: ciruela 12,35 · gris 6,87 · primario 8,10 */
   --color-surface-soft: #efe8f8; /* activo y resúmenes: ciruela 10,50 · gris 5,84 · primario 6,88 */
   --color-tape: #e8c8d1; /* cinta de las Polaroids (solo decorativa) */
-  --shadow-card: 0 1px 2px rgb(55 49 63 / 6%), 0 10px 28px rgb(55 49 63 / 9%);
-  --radius-control: 0.75rem; /* botones y chips: cápsula de bordes poco redondeados */
+  /* Estilo minimalista: sombras finas, colores planos y esquinas poco redondeadas. */
+  --shadow-card: 0 1px 2px rgb(55 49 63 / 4%), 0 8px 24px -14px rgb(55 49 63 / 14%);
+  --shadow-hover: 0 1px 2px rgb(55 49 63 / 5%), 0 14px 32px -14px rgb(55 49 63 / 24%);
+  --shadow-primary: 0 1px 2px rgb(55 33 99 / 22%);
+  --radius-control: 0.5rem; /* botones, chips y campos */
+  /* Día o tarjeta con recuerdo: un rosado muy leve. */
+  --grad-bloom: linear-gradient(180deg, #fbf1f5 0%, #fdf9fb 100%);
 
   /* Tipografía */
   --font-title: 'Playfair Display Variable', Georgia, 'Times New Roman', serif;
@@ -54,9 +61,10 @@
   --tap-min: 2.75rem; /* 44 px */
 
   /* Radios y sombras suaves */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1.25rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
   --radius-pill: 999px;
   --shadow-sm: 0 1px 2px rgb(55 49 63 / 8%);
   --shadow-md: 0 4px 14px rgb(55 49 63 / 10%);

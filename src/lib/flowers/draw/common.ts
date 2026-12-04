@@ -92,9 +92,13 @@ export interface PetalStyle {
   /** Nervio o surco central; solo con detalle completo. */
   readonly vein?: string;
   readonly veinColor?: string;
+  readonly veinOpacity?: number;
   /** Brillo en el borde (luz desde arriba a la izquierda); no en miniatura. */
   readonly shine?: string;
   readonly shineOpacity?: number;
+  /** Zona iluminada dentro del pétalo (relleno blanco translúcido); no en miniatura. */
+  readonly light?: string;
+  readonly lightOpacity?: number;
 }
 
 /**
@@ -110,8 +114,11 @@ export function petalDef(o: DrawOptions, key: string, s: PetalStyle): string {
   if (s.fold && o.detail !== 'icon') {
     inner += `<path d="${s.fold}" fill="${s.foldColor ?? s.edge}" fill-opacity="${f(s.foldOpacity ?? 0.16)}"/>`;
   }
+  if (s.light && o.detail !== 'icon') {
+    inner += `<path d="${s.light}" fill="#fff" fill-opacity="${f(s.lightOpacity ?? 0.3)}"/>`;
+  }
   if (s.vein && o.detail === 'full') {
-    inner += `<path d="${s.vein}" fill="none" stroke="${s.veinColor ?? s.edge}" stroke-opacity=".22" stroke-width=".7" stroke-linecap="round"/>`;
+    inner += `<path d="${s.vein}" fill="none" stroke="${s.veinColor ?? s.edge}" stroke-opacity="${f(s.veinOpacity ?? 0.22)}" stroke-width=".6" stroke-linecap="round"/>`;
   }
   if (s.shine && o.detail !== 'icon') {
     inner += `<path d="${s.shine}" fill="none" stroke="#fff" stroke-opacity="${f(s.shineOpacity ?? 0.6)}" stroke-width="1.4" stroke-linecap="round"/>`;
@@ -140,6 +147,12 @@ export function petalRing(
   return out;
 }
 
+/** Punto a `r` unidades del centro en el ángulo `deg` (0° arriba, sentido horario). */
+export function polar(r: number, deg: number): string {
+  const a = (deg * Math.PI) / 180;
+  return `${f(Math.sin(a) * r)} ${f(-Math.cos(a) * r)}`;
+}
+
 /** Degradado de un pétalo: de la base (`base`) a la punta (`tip`), con un tono medio. */
 export function petalGradient(
   o: DrawOptions,
@@ -156,23 +169,22 @@ export function petalGradient(
   return o.defs.ref(key);
 }
 
-/** Papel cálido hacia el que se suavizan los colores (pastel acuarela, D-204). */
+/** Papel cálido hacia el que se suavizan los colores (acuarela, D-204). */
 const PAPER = '#fbf8f2';
 
 /** Un color suavizado hacia el papel: `t = 0` lo deja igual; `t = 1` lo convierte en papel. */
 export const soft = (color: string, t: number): string => mix(color, PAPER, t);
 
 /**
- * Paleta pastel: cada flor conserva su tono (rosa sigue siendo rosa, girasol amarillo) pero con
- * menos saturación. Los oscuros se aclaran más que los claros para reducir el contraste interno,
- * como en una acuarela; el contorno se aclara menos para que la forma siga leyéndose en miniatura.
+ * Paleta suavizada: cada flor conserva su color con un leve velo de papel. Los oscuros se aclaran
+ * algo más que los claros, como en una acuarela, sin perder la profundidad del centro.
  */
 function pastel(p: Palette): Palette {
   return {
-    dark: soft(p.dark, 0.3),
-    mid: soft(p.mid, 0.22),
-    light: soft(p.light, 0.1),
-    edge: soft(p.edge, 0.18),
+    dark: soft(p.dark, 0.12),
+    mid: soft(p.mid, 0.08),
+    light: soft(p.light, 0.03),
+    edge: soft(p.edge, 0.1),
   };
 }
 

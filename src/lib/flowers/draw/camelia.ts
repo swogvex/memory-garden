@@ -1,30 +1,35 @@
 import {
   WHITE,
+  pastelSet,
   petalDef,
   petalGradient,
   petalRing,
   shadeCircle,
   type HeadDrawer,
   type Palette,
-  pastelSet,
 } from './common';
 import { f, mix } from '../svg';
 
 const PALETTES = pastelSet([
-  { dark: '#e08aa5', mid: '#f4b8c8', light: '#fff1f5', edge: '#b4607a' },
-  { dark: '#e7a4b8', mid: '#f9d4de', light: '#fffbfc', edge: '#b97088' },
-  { dark: '#dd7b97', mid: '#f0a5b8', light: '#fde4ea', edge: '#a8506c' },
+  { dark: '#d9718f', mid: '#f3aabd', light: '#fff0f4', edge: '#a24866' },
+  { dark: '#e6b3c1', mid: '#fbe4ea', light: '#ffffff', edge: '#b5788b' },
+  { dark: '#b8283f', mid: '#e0566b', light: '#fbc6cc', edge: '#7c1428' },
 ]);
 
-/** Pétalo redondo, ancho y plano, con una muesca suave en el centro del borde. */
+/** Pétalo casi redondo, ancho y plano, con una muesca muy suave en el borde. */
 const PETAL =
-  'M0 0C-17-1-28-14-26-27C-24-37-14-41-6-39C-3-38-1-36 0-35C1-36 3-38 6-39C14-41 24-37 26-27C28-14 17-1 0 0Z';
-const VEIN = 'M0-3C-1-14-1-25 0-33M-3-5C-8-14-11-22-13-29M3-5C8-14 11-22 13-29';
-const SHINE = 'M-21-30C-17-36-11-38-6-37';
+  'M0 0C-17 0-29-12-28-26C-27-36-18-42-8-41C-4-41-2-39 0-38C2-39 4-41 8-41C18-42 27-36 28-26C29-12 17 0 0 0Z';
+/** Vetas finas que irradian desde la base. */
+const VEINS =
+  'M0-3C0-15 0-26 0-35M-3-4C-8-14-11-24-14-32M3-4C8-14 11-24 14-32M-6-4C-13-12-18-20-22-27M6-4C13-12 18-20 22-27';
+/** Borde superior iluminado y zona interior en sombra (el pétalo hace cuenco). */
+const SHINE = 'M-24-31C-19-38-12-40-6-39';
+const CUP = 'M0 0C-12-1-20-9-20-18C-14-12-6-10 0-10C6-10 14-12 20-18C20-9 12-1 0 0Z';
 
 export const drawCamelia: HeadDrawer = (o) => {
   const p = PALETTES[o.tone % 3] as Palette;
   const t = o.tone % 3;
+  const icon = o.detail === 'icon';
   o.defs.shape('camelia-petal', PETAL);
   const keys = [0, 1, 2].map((k) =>
     petalDef(o, `camelia-${t}-p${k}`, {
@@ -32,52 +37,63 @@ export const drawCamelia: HeadDrawer = (o) => {
       fill: petalGradient(
         o,
         `camelia-${t}-g${k}`,
-        mix(p.dark, p.mid, k * 0.25),
-        mix(p.mid, p.light, 0.35 + k * 0.15),
-        mix(p.light, WHITE, 0.4),
+        mix(p.dark, p.edge, 0.1 + k * 0.1),
+        mix(p.mid, p.dark, 0.1 + k * 0.15),
+        mix(p.light, WHITE, 0.3),
       ),
       edge: p.edge,
-      edgeOpacity: 0.42,
-      vein: VEIN,
+      edgeOpacity: 0.4,
+      edgeWidth: 0.8,
+      fold: CUP,
+      foldColor: p.edge,
+      foldOpacity: 0.14,
+      vein: VEINS,
+      veinColor: p.edge,
+      veinOpacity: 0.2,
       shine: SHINE,
-      shineOpacity: 0.75,
+      shineOpacity: 0.85,
     }),
   );
 
-  const spin = o.rng() * 60;
-  let body = petalRing(o, keys[0] as string, 6, spin, 1, 4);
-  body += shadeCircle(o, 'camelia', 27, mix(p.edge, '#6e2a40', 0.3), 0.22);
-  body += petalRing(o, keys[1] as string, 6, spin + 30, 0.72, 5);
-  body += shadeCircle(o, 'camelia', 19, mix(p.edge, '#6e2a40', 0.3), 0.22);
-  body += petalRing(o, keys[2] as string, 5, spin + 12, 0.46, 6);
+  const spin = o.rng() * 51;
+  const deep = mix(p.edge, '#4a1020', 0.35);
+  let body = petalRing(o, keys[0] as string, 7, spin, 1, 2);
+  body += shadeCircle(o, 'camelia', 28, deep, 0.3);
+  body += petalRing(o, keys[1] as string, 7, spin + 25.7, 0.74, 2.5);
+  body += shadeCircle(o, 'camelia', 20, deep, 0.32);
+  body += petalRing(o, keys[2] as string, 6, spin + 12, 0.5, 3);
 
-  // Corona de estambres: base crema, filamentos dorados y anteras alrededor.
+  // Ramillete de estambres: base crema, filamentos y anteras doradas en corona.
   o.defs.radial(
-    'camelia-crown',
+    'camelia-boss',
     [
-      [0, '#fff6d8'],
-      [0.7, '#f6dc8f'],
-      [1, '#e7bb57'],
+      [0, '#fff7da'],
+      [0.6, '#f7dc8c'],
+      [1, '#e2b04a'],
     ],
-    45,
-    40,
-    65,
+    42,
+    38,
+    70,
   );
-  body += `<circle r="${o.detail === 'icon' ? 8 : 9}" fill="${o.defs.ref('camelia-crown')}" stroke="#c99a3c" stroke-opacity=".45" stroke-width=".7"/>`;
-  const n = o.detail === 'icon' ? 7 : o.detail === 'lite' ? 14 : 22;
+  body += `<circle r="${icon ? 8.5 : 9.5}" fill="${o.defs.ref('camelia-boss')}" stroke="#b9862e" stroke-opacity=".45" stroke-width=".7"/>`;
+  const n = icon ? 8 : o.detail === 'lite' ? 16 : 26;
   let filaments = '';
   let anthers = '';
   for (let i = 0; i < n; i++) {
-    const a = (Math.PI * 2 * i) / n + o.rng() * 0.25;
-    const d = (o.detail === 'icon' ? 6 : 7) + o.rng() * 3.2;
-    const x = Math.cos(a) * d;
-    const y = Math.sin(a) * d;
-    if (o.detail !== 'icon') filaments += `M${f(x * 0.35)} ${f(y * 0.35)}L${f(x)} ${f(y)}`;
-    anthers += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(o.detail === 'icon' ? 1.9 : 1.25 + o.rng() * 0.5)}" fill="${i % 3 ? '#e2a93a' : '#f3cd62'}" stroke="#a8742a" stroke-opacity=".35" stroke-width=".4"/>`;
+    const a = (Math.PI * 2 * i) / n + o.rng() * 0.2;
+    const d = (icon ? 6.5 : 6.2) + o.rng() * 3.4;
+    const x = Math.sin(a) * d;
+    const y = -Math.cos(a) * d;
+    if (!icon) filaments += `M${f(x * 0.25)} ${f(y * 0.25)}L${f(x)} ${f(y)}`;
+    const r = icon ? 1.9 : 1.1 + o.rng() * 0.6;
+    anthers += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${i % 3 ? '#e9a92f' : '#f7d266'}"/>`;
   }
   if (filaments) {
-    body += `<path d="${filaments}" stroke="#d9a441" stroke-opacity=".85" stroke-width=".8" stroke-linecap="round"/>`;
+    body += `<path d="${filaments}" stroke="#fbeec0" stroke-width=".7" stroke-linecap="round"/>`;
   }
-  body += anthers;
+  body += `<g stroke="#a46d1c" stroke-opacity=".4" stroke-width=".4">${anthers}</g>`;
+  if (!icon) {
+    body += `<circle cx="-1.6" cy="-1.8" r="2.2" fill="#fffbe9" fill-opacity=".8"/>`;
+  }
   return { body, radius: 37, attach: { x: 0, y: 30 }, leaf: 'lance' };
 };

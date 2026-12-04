@@ -1,95 +1,120 @@
 import {
   WHITE,
+  pastelSet,
   petalDef,
   petalGradient,
-  petalRing,
   speckles,
+  type DrawOptions,
   type HeadDrawer,
   type Palette,
-  pastelSet,
 } from './common';
 import { f, mix } from '../svg';
+import { jitter } from '../rng';
 
 const PALETTES = pastelSet([
-  { dark: '#d9921f', mid: '#f2c94c', light: '#fbeaa8', edge: '#a8741c' },
-  { dark: '#c97f12', mid: '#e8ae33', light: '#f8dc90', edge: '#9b6414' },
-  { dark: '#e0a82e', mid: '#f7dc66', light: '#fdf3c4', edge: '#b08a22' },
+  { dark: '#d98a12', mid: '#f6c234', light: '#ffeb9a', edge: '#a0620e' },
+  { dark: '#c96a10', mid: '#f0a42a', light: '#fdd98a', edge: '#8e4a0c' },
+  { dark: '#e0a524', mid: '#fad65a', light: '#fff5c2', edge: '#a8801a' },
 ]);
 
-/** Pétalo largo y estrecho, con la punta afilada y un surco central. */
-const PETAL = 'M0-14C-6-19-8-30-5-40C-3.5-45-1.5-48 0-50C1.5-48 3.5-45 5-40C8-30 6-19 0-14Z';
-const FOLD = 'M0-14C-6-19-8-30-5-40C-3.5-45-1.5-48 0-50C-0.8-38-0.8-25 0-14Z';
-const VEIN = 'M0-17C0-27 0-37 0-46';
-const SHINE = 'M2.5-19C5-27 5-35 2.5-43';
+/** Pétalo largo, algo asimétrico, con la punta afilada. */
+const PETAL = 'M0-15C-5-19-8-28-6-38C-5-44-2-48 1-51C3-47 6-41 6-35C7-26 5-19 0-15Z';
+/** Mitad en sombra a lo largo del pliegue central. */
+const FOLD = 'M0-15C-5-19-8-28-6-38C-5-44-2-48 1-51C0-40-0.5-27 0-15Z';
+const LIGHT = 'M1-18C4-24 5-31 4.5-38C4-43 2.5-46 1-49C1.5-38 1.5-27 1-18Z';
+const VEIN = 'M0.3-18C0.2-28 0.4-39 0.8-48';
+
+/** Anillo de `n` pétalos con longitudes y giros algo distintos: un girasol nunca es perfecto. */
+function ring(o: DrawOptions, key: string, n: number, offset: number, scale: number): string {
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const a = offset + (360 / n) * i + jitter(o.rng, 3.5);
+    const k = scale * (1 + jitter(o.rng, 0.07));
+    out += `<use href="${o.defs.use(key)}" transform="rotate(${f(a)}) scale(${f(k * (1 + jitter(o.rng, 0.06)))} ${f(k)})"/>`;
+  }
+  return out;
+}
 
 export const drawGirasol: HeadDrawer = (o) => {
   const p = PALETTES[o.tone % 3] as Palette;
   const t = o.tone % 3;
+  const icon = o.detail === 'icon';
   o.defs.shape('girasol-petal', PETAL);
-  const back = petalDef(o, `girasol-${t}-back`, {
-    shape: 'girasol-petal',
-    fill: petalGradient(o, `girasol-${t}-gb`, p.dark, mix(p.mid, p.dark, 0.25), p.mid),
-    edge: p.edge,
-    edgeOpacity: 0.5,
-    edgeWidth: 0.8,
-    fold: FOLD,
-    foldOpacity: 0.18,
-  });
-  const front = petalDef(o, `girasol-${t}-front`, {
-    shape: 'girasol-petal',
-    fill: petalGradient(
-      o,
-      `girasol-${t}-gf`,
-      mix(p.dark, p.mid, 0.4),
-      p.mid,
-      mix(p.light, WHITE, 0.1),
-    ),
-    edge: p.edge,
-    edgeOpacity: 0.5,
-    edgeWidth: 0.8,
-    fold: FOLD,
-    foldOpacity: 0.16,
-    vein: VEIN,
-    shine: SHINE,
-    shineOpacity: 0.5,
-  });
-  const n = o.detail === 'icon' ? 14 : 21;
+  const style = (k: number) =>
+    petalDef(o, `girasol-${t}-${k}`, {
+      shape: 'girasol-petal',
+      fill: petalGradient(
+        o,
+        `girasol-${t}-g${k}`,
+        mix(p.dark, p.edge, 0.25 - k * 0.2),
+        mix(p.mid, p.dark, 0.3 - k * 0.25),
+        mix(p.light, WHITE, 0.1 * k),
+      ),
+      edge: p.edge,
+      edgeOpacity: 0.45,
+      edgeWidth: 0.7,
+      fold: FOLD,
+      foldColor: p.edge,
+      foldOpacity: 0.2,
+      light: LIGHT,
+      lightOpacity: 0.28,
+      vein: VEIN,
+      veinOpacity: 0.3,
+    });
+  const back = style(0);
+  const front = style(1);
+  const n = icon ? 15 : 22;
   const spin = o.rng() * (360 / n);
-  let body = petalRing(o, back, n, spin + 180 / n, 0.94, 3);
-  body += petalRing(o, front, n, spin, 1, 3);
+  let body = ring(o, back, n, spin + 180 / n, 0.9);
+  body += ring(o, front, n, spin, 1);
 
-  // Disco: borde de flores amarillas, anillo verdoso y centro de semillas en espiral.
+  // Disco: anillo de florecillas, semillas en espiral de Fibonacci y un centro más oscuro.
   o.defs.radial(
     'girasol-disc',
     [
-      [0, '#2f1d10'],
-      [0.55, '#553219'],
-      [0.85, '#7a4c22'],
-      [1, '#9a6a2c'],
+      [0, '#3c2a12'],
+      [0.5, '#5a3716'],
+      [0.82, '#7b4b1c'],
+      [1, '#94602a'],
     ],
-    45,
-    42,
+    46,
+    44,
     58,
   );
-  body += `<circle r="20" fill="${o.defs.ref('girasol-disc')}" stroke="#3b2415" stroke-opacity=".6" stroke-width="1"/>`;
-  if (o.detail === 'icon') {
-    body += `<circle r="10" fill="#2a180d" fill-opacity=".45"/>`;
-  } else {
-    body += `<circle r="17" fill="none" stroke="#e8b54a" stroke-opacity=".55" stroke-width="2.6" stroke-dasharray="1.3 2.1"/>`;
-    body += `<circle r="13.6" fill="none" stroke="#8a9a3c" stroke-opacity=".3" stroke-width="1.6" stroke-dasharray="1 1.8"/>`;
+  body += `<circle r="20" fill="#7a4a16"/>`;
+  if (!icon) {
+    o.defs.shape(
+      'girasol-floret',
+      'M0-20.6C-1.2-19.4-1.6-18-1.3-16.6L1.3-16.6C1.6-18 1.2-19.4 0-20.6Z',
+    );
+    let florets = '';
+    const m = 36;
+    for (let i = 0; i < m; i++) {
+      florets += `<use href="${o.defs.use('girasol-floret')}" transform="rotate(${f((360 / m) * i + (i % 2) * 4)})"/>`;
+    }
+    body += `<g fill="#e8a93a" stroke="#8a5514" stroke-opacity=".45" stroke-width=".4">${florets}</g>`;
   }
-  if (o.detail === 'full') {
+  body += `<circle r="${icon ? 19 : 16.8}" fill="${o.defs.ref('girasol-disc')}" stroke="#3b2410" stroke-opacity=".5" stroke-width=".8"/>`;
+  if (icon) {
+    body += `<circle r="8" fill="#24170a" fill-opacity=".5"/>`;
+  } else if (o.detail === 'lite') {
+    body += `<circle r="12" fill="none" stroke="#b98444" stroke-opacity=".5" stroke-width="1.6" stroke-dasharray="1.2 1.8"/>`;
+    body += `<circle r="7.5" fill="none" stroke="#b98444" stroke-opacity=".35" stroke-width="1.4" stroke-dasharray="1 1.8"/>`;
+  } else {
     const GOLDEN = Math.PI * (3 - Math.sqrt(5));
     let seeds = '';
-    for (let i = 1; i <= 60; i++) {
-      const d = 12.5 * Math.sqrt(i / 60);
+    const total = 96;
+    for (let i = 6; i <= total; i++) {
+      const u = i / total;
+      const d = 15.2 * Math.sqrt(u);
       const a = i * GOLDEN;
-      seeds += `<circle cx="${f(Math.cos(a) * d)}" cy="${f(Math.sin(a) * d)}" r="${f(0.55 + (i / 60) * 0.5)}"/>`;
+      seeds += `<circle cx="${f(Math.cos(a) * d)}" cy="${f(Math.sin(a) * d)}" r="${f(0.45 + u * 0.55)}"/>`;
     }
-    body += `<g fill="#c8924a" fill-opacity=".55">${seeds}</g>`;
+    body += `<g fill="#d2a05a" fill-opacity=".6">${seeds}</g>`;
+    body += `<circle r="4.2" fill="#2e2a14" fill-opacity=".55"/>`;
   }
-  if (o.detail !== 'icon') {
-    body += `<path d="M-11-9C-7-14 0-15 5-13" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2.2" stroke-linecap="round"/>`;
+  if (!icon) {
+    body += `<path d="M-12-8C-8-14-1-15.5 4-14" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2.4" stroke-linecap="round"/>`;
   }
   body += speckles(o, 10, 44, p.edge);
   return { body, radius: 48, attach: { x: 0, y: 40 }, leaf: 'broad' };

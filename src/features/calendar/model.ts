@@ -97,11 +97,11 @@ export function memoriesInMonth(memories: readonly GardenMemory[], ym: YearMonth
 }
 
 export function sortChronologically(memories: readonly GardenMemory[]): GardenMemory[] {
-  return [...memories].sort((a, b) => cmp(a.date, b.date) || byCreation(a, b));
+  return memories.toSorted((a, b) => cmp(a.date, b.date) || byCreation(a, b));
 }
 
 export function sortRecent(memories: readonly GardenMemory[]): GardenMemory[] {
-  return [...memories].sort((a, b) => cmp(b.date, a.date) || byCreation(b, a));
+  return memories.toSorted((a, b) => cmp(b.date, a.date) || byCreation(b, a));
 }
 
 /** Número de días distintos con algún recuerdo. */

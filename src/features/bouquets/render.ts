@@ -15,6 +15,7 @@ import { TEXTURE_PATH, washPlacement } from './export-plan';
 import { renderFiller } from './filler';
 import type { BouquetLayout, PlacedFlower, PlacedPolaroid, StemCurve } from './model';
 import { stemPath } from './stem-geometry';
+import { wrapPaths } from './wrap';
 
 interface RenderLabels {
   /** Nombre accesible del dibujo entero. */
@@ -97,6 +98,7 @@ export function renderBouquet(layout: BouquetLayout, o: RenderOptions): string {
     }
   });
 
+  const paper = wrapping(defs, layout);
   const bow = ribbon(defs, layout.base.x, layout.base.y, layout.bowScale);
   const photos = o.polaroids ? polaroids(defs, layout.polaroids, o) : '';
   const more = layout.overflow ? overflow(defs, layout.overflow, o) : '';
@@ -109,7 +111,7 @@ export function renderBouquet(layout: BouquetLayout, o: RenderOptions): string {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${layout.width} ${layout.height}"${sizeAttr} role="${role}" aria-label="${esc(o.labels.root)}">` +
     `${defs}${bg}` +
-    `<g aria-hidden="true">${texture}${wash}${stems}${leaves}${filler}</g>` +
+    `<g aria-hidden="true">${texture}${wash}${paper.back}${stems}${leaves}${filler}${paper.front}</g>` +
     `${flowersMarkup}<g aria-hidden="true">${bow}${photos}</g>${more}</svg>`
   );
 }
@@ -179,6 +181,54 @@ function washBlobs(defs: Defs, layout: BouquetLayout): string {
     out += `<path d="${d}" fill="${defs.ref(key)}" opacity="${f(opacity)}" stroke="${color}" stroke-width="1.5" stroke-opacity=".7"/>`;
   });
   return out;
+}
+
+/** Papel de floristería en dos capas: abanico rosado detrás de la copa y solapas lavanda delante de los tallos. */
+function wrapping(defs: Defs, layout: BouquetLayout): { back: string; front: string } {
+  const w = wrapPaths(layout);
+  defs.linear(
+    'paper-back',
+    [
+      [0, '#fbeaf0'],
+      [0.55, '#f1d3de'],
+      [1, '#e3bccb'],
+    ],
+    0,
+    0,
+    0,
+    100,
+  );
+  defs.linear(
+    'paper-front-l',
+    [
+      [0, '#fbf8fd'],
+      [0.6, '#ece3f6'],
+      [1, '#ddd0ef'],
+    ],
+    0,
+    0,
+    100,
+    100,
+  );
+  defs.linear(
+    'paper-front-r',
+    [
+      [0, '#e4d8f2'],
+      [1, '#f8f4fc'],
+    ],
+    100,
+    0,
+    0,
+    100,
+  );
+  const back =
+    `<path d="${w.back}" fill="${defs.ref('paper-back')}" stroke="#d6a9bb" stroke-opacity=".7" stroke-width="1.2" stroke-linejoin="round"/>` +
+    `<path d="${w.backInner}" fill="#fff6f8" fill-opacity=".75"/>`;
+  const front =
+    `<path d="${w.frontRight}" fill="${defs.ref('paper-front-r')}" stroke="#bfaedb" stroke-opacity=".8" stroke-width="1" stroke-linejoin="round"/>` +
+    `<path d="${w.frontLeft}" fill="${defs.ref('paper-front-l')}" stroke="#bfaedb" stroke-opacity=".8" stroke-width="1" stroke-linejoin="round"/>` +
+    `<path d="${w.folds}" fill="none" stroke="#ffffff" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round"/>`;
+  return { back, front };
 }
 
 /** Lazo pastel: banda que recoge los tallos, lazadas con pliegues, caídas en cola de golondrina y etiqueta. */

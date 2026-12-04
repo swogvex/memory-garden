@@ -60,10 +60,13 @@
 
   <section class="card" aria-labelledby="aside-month">
     <h2 id="aside-month">{t(locale, 'garden.aside.month')}</h2>
-    <p>{t(locale, 'garden.aside.stat.memories', { count: monthCount })}</p>
-    <p>{t(locale, 'garden.aside.stat.days', { count: dayCount })}</p>
+    <div class="stats">
+      <p class="stat">{t(locale, 'garden.aside.stat.memories', { count: monthCount })}</p>
+      <p class="stat">{t(locale, 'garden.aside.stat.days', { count: dayCount })}</p>
+    </div>
     <a class="bouquet" href="/ramos" onclick={onBouquetClick}>
-      {t(locale, 'garden.aside.bouquet')}
+      <span>{t(locale, 'garden.aside.bouquet')}</span>
+      <span class="arrow" aria-hidden="true">→</span>
     </a>
   </section>
 
@@ -93,15 +96,34 @@
     gap: var(--space-4);
   }
   .card {
-    padding: var(--space-4);
+    padding: var(--space-5);
     border: 1px solid var(--color-border-decor);
     border-radius: var(--radius-lg);
     background: var(--color-card);
     box-shadow: var(--shadow-card);
   }
   h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
     margin-bottom: var(--space-3);
-    font-size: var(--text-lg);
+    font-size: 1.2rem;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+  .stat {
+    margin: 0;
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-soft);
+    color: var(--color-primary);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.35;
   }
   p {
     margin: 0 0 var(--space-2);
@@ -126,14 +148,26 @@
     font: inherit;
     text-align: left;
     cursor: pointer;
+    transition: background var(--motion-fast);
   }
   .featured:hover,
   .row:hover {
     background: var(--color-surface-soft);
   }
+  .featured {
+    gap: var(--space-4);
+    padding: var(--space-3);
+    background: var(--grad-bloom);
+  }
+  .featured .title {
+    font-family: var(--font-title);
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
   .ph {
     flex: none;
-    width: 3.5rem;
+    width: 4rem;
+    padding-top: 4px;
   }
   .ft {
     display: flex;
@@ -160,9 +194,34 @@
     padding: 0;
     list-style: none;
   }
+  .list li + li {
+    border-top: 1px solid var(--color-border-decor);
+  }
   .bouquet {
-    display: inline-flex;
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
     min-height: var(--tap-min);
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-control);
+    background: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      background var(--motion-fast),
+      color var(--motion-fast);
+  }
+  .bouquet:hover {
+    background: var(--color-primary);
+    border-color: transparent;
+    color: var(--color-on-primary);
+  }
+  .arrow {
+    transition: transform var(--motion-fast);
+  }
+  .bouquet:hover .arrow {
+    transform: translateX(3px);
   }
 </style>

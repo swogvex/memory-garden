@@ -232,14 +232,29 @@
     padding: 0;
     overflow: hidden;
     border: 0;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xl);
     background: var(--color-card);
     color: var(--color-text);
-    box-shadow: var(--shadow-lg);
+    box-shadow:
+      0 30px 80px -20px rgb(55 33 99 / 45%),
+      0 0 0 1px rgb(255 255 255 / 60%);
     touch-action: pan-y;
   }
+  .dlg[open] {
+    animation: dlg-in var(--motion-base) var(--motion-ease);
+  }
+  /* Solo movimiento: con opacidad, axe mediría el texto a medio aparecer (contraste falso). */
+  @keyframes dlg-in {
+    from {
+      transform: translateY(12px) scale(0.98);
+    }
+    to {
+      transform: none;
+    }
+  }
   .dlg::backdrop {
-    background: rgb(55 49 63 / 45%);
+    background: rgb(55 49 63 / 40%);
+    backdrop-filter: blur(3px);
   }
   .wrap {
     display: flex;
@@ -252,12 +267,13 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    padding: var(--space-4) var(--space-5);
+    padding: var(--space-5) var(--space-5) var(--space-4) var(--space-6);
     border-bottom: 1px solid var(--color-border-decor);
+    background: var(--grad-bloom);
   }
   h2 {
     margin: 0;
-    font-size: var(--text-lg);
+    font-size: 1.6rem;
     overflow-wrap: anywhere;
   }
   .x {
@@ -268,9 +284,19 @@
     height: var(--tap-min);
     border: 1px solid var(--color-border-control);
     border-radius: var(--radius-control);
-    background: var(--color-card);
+    background: #fff;
     color: var(--color-primary);
     cursor: pointer;
+    transition:
+      background var(--motion-fast),
+      color var(--motion-fast),
+      transform var(--motion-fast);
+  }
+  .x:hover {
+    background: var(--color-primary);
+    border-color: transparent;
+    color: var(--color-on-primary);
+    transform: none;
   }
   .body {
     flex: 1 1 auto;
@@ -278,8 +304,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
-    gap: var(--space-4);
-    padding: var(--space-4) var(--space-5);
+    gap: var(--space-5);
+    padding: var(--space-5) var(--space-6);
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -295,14 +321,25 @@
   }
   .meta {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--space-2);
     margin: 0;
     min-width: 0;
   }
+  .meta > div {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-soft);
+  }
   dt {
     color: var(--color-text-muted);
-    font-size: var(--text-sm);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  dd {
+    font-weight: 600;
   }
   dd {
     display: flex;
@@ -330,21 +367,27 @@
     height: auto;
     max-height: 28rem;
     object-fit: contain;
+    border: 6px solid #fff;
     border-radius: var(--radius-md);
     background: var(--color-surface);
+    box-shadow: var(--shadow-card);
   }
   .nophoto {
     display: grid;
     place-items: center;
     min-height: 8rem;
-    border: 1px dashed var(--color-border-control);
-    border-radius: var(--radius-md);
-    background: var(--color-surface-accent);
+    border: 1px dashed var(--color-border-decor);
+    border-radius: var(--radius-lg);
+    background: var(--grad-bloom);
     color: var(--color-text-muted);
+    font-family: var(--font-title);
+    font-style: italic;
     text-align: center;
   }
   .text {
     margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.7;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
@@ -358,8 +401,9 @@
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    padding: var(--space-3) var(--space-5) calc(var(--space-3) + env(safe-area-inset-bottom));
+    padding: var(--space-4) var(--space-6) calc(var(--space-4) + env(safe-area-inset-bottom));
     border-top: 1px solid var(--color-border-decor);
+    background: rgb(250 246 252 / 85%);
   }
   /* Flores en la esquina inferior izquierda de la barra de botones (los botones van a la derecha).
      Nacen del borde, se mecen despacio y se ocultan si aparece un aviso en la barra. */
@@ -370,7 +414,7 @@
     left: 0;
     bottom: 0;
     /* Alto fijo (el de la barra con un botón). Con `100%` el ramillete crecía al abrir la confirmación. */
-    height: calc(var(--tap-min) + 2 * var(--space-3));
+    height: calc(var(--tap-min) + 2 * var(--space-4));
     aspect-ratio: 1;
     background: url('/decor/k1.svg') no-repeat left bottom / contain;
     transform-origin: 0 100%;
@@ -390,11 +434,19 @@
     font: inherit;
     font-weight: 600;
     cursor: pointer;
+    transition:
+      background var(--motion-fast),
+      box-shadow var(--motion-fast),
+      transform var(--motion-fast);
+  }
+  .secondary:hover {
+    background: var(--color-surface-soft);
   }
   .primary {
     border: 0;
     background: var(--color-primary);
     color: var(--color-on-primary);
+    box-shadow: var(--shadow-primary);
   }
   .secondary {
     border: 1px solid var(--color-border-control);
